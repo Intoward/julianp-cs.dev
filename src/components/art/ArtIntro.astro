@@ -1,0 +1,33 @@
+<section class="section intro" aria-labelledby="intro-q">
+  <div class="shell grid">
+    <blockquote class="reveal">
+      <p id="intro-q" class="h1">Light, speed, and the hour <em>after sunset.</em></p>
+    </blockquote>
+    <div class="body reveal" style="--d: .12s">
+      <p>
+        Every frame here is staged and shot as virtual photography — a camera placed inside a
+        world, chasing the same things a location shoot would: a low sun, wet asphalt, the long
+        red smear of taillights.
+      </p>
+      <p>
+        Each image is then graded by hand in Adobe Lightroom. The work is an obsession with car
+        culture, composition, and color — teal shadows, amber highlights, and as little noise as
+        the night allows.
+      </p>
+      <p class="sig mono">Fxcheux · Julian P.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .intro { padding-block: clamp(96px, 16vh, 190px) clamp(72px, 11vh, 130px); }
+  .grid { display: grid; grid-template-columns: 1fr; gap: clamp(32px, 5vw, 56px); align-items: start; }
+  blockquote { max-width: 16ch; }
+  .h1 { font-size: clamp(2.4rem, 5.2vw, 4.8rem); }
+  .h1 em { color: var(--fx-amber, #ff9a3c); }
+  .body { font-size: clamp(1rem, 1.2vw, 1.1rem); line-height: 1.7; padding-top: 0.6em; }
+  .sig { margin-top: 2em; color: var(--ink-3); letter-spacing: 0.14em; text-transform: uppercase; font-size: 0.7rem; }
+  @media (min-width: 900px) {
+    .grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(48px, 8vw, 140px); }
+  }
+</style>

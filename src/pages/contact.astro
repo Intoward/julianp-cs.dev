@@ -1,0 +1,304 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+
+// Public by design (PUBLIC_ prefix = shipped to the client). Empty = form not connected yet.
+const accessKey = (import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '').trim();
+const formReady = accessKey.length > 0;
+
+const topics = [
+  'Research collaboration',
+  'Recruiting / a role',
+  'Auriel Systems / investment',
+  'CV request',
+  'Something else',
+];
+---
+
+<Base
+  title="Contact"
+  description="Contact Julian P. — research collaborations, roles, and conversations about Auriel Systems."
+>
+  <section class="contact section">
+    <div class="shell">
+      <header class="contact-head">
+        <p class="eyebrow"><span class="num">06</span> Contact <span class="jp">連絡</span></p>
+        <h1 class="display">Let&rsquo;s <em>talk.</em></h1>
+        <p class="lede">Research collaborations, roles, and conversations about Auriel Systems — all welcome.</p>
+      </header>
+
+      <div class="contact-grid">
+        <div class="contact-form-wrap">
+          {!formReady && (
+            <p class="notice" role="note">
+              The form is being connected — in the meantime, reach out on <a class="link" href={site.links.linkedin} target="_blank" rel="noopener">LinkedIn</a>.
+            </p>
+          )}
+
+          <form id="contact-form" class="form" data-key={accessKey}>
+            <div class="field-row">
+              <div class="field">
+                <label for="f-name">Name <span aria-hidden="true">*</span></label>
+                <input id="f-name" name="name" type="text" autocomplete="name" required />
+              </div>
+              <div class="field">
+                <label for="f-email">Email <span aria-hidden="true">*</span></label>
+                <input id="f-email" name="email" type="email" autocomplete="email" required />
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="f-org">Organization <span class="opt">(optional)</span></label>
+                <input id="f-org" name="organization" type="text" autocomplete="organization" />
+              </div>
+              <div class="field">
+                <label for="f-topic">Topic</label>
+                <select id="f-topic" name="topic">
+                  {topics.map((t) => <option value={t}>{t}</option>)}
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="f-message">Message <span aria-hidden="true">*</span></label>
+              <textarea id="f-message" name="message" rows="6" required></textarea>
+            </div>
+
+            <!-- Honeypot: hidden from people and screen readers; bots tend to tick it. -->
+            <div class="sr-only" aria-hidden="true">
+              <label for="f-botcheck">Leave this unchecked</label>
+              <input id="f-botcheck" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" />
+            </div>
+
+            <div class="form-foot">
+              <button id="submit-btn" type="submit" class="btn" disabled={!formReady}>
+                Send message <span class="arrow" aria-hidden="true">→</span>
+              </button>
+              <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
+            </div>
+          </form>
+        </div>
+
+        <aside class="contact-side" aria-label="Direct contact">
+          <ul class="side-list">
+            <li>
+              <span class="k">LinkedIn</span>
+              <a href={site.links.linkedin} target="_blank" rel="noopener">in/julian-p-cs ↗</a>
+            </li>
+            <li>
+              <span class="k">GitHub</span>
+              <a href={site.links.github} target="_blank" rel="noopener">@Intoward ↗</a>
+            </li>
+            <li>
+              <span class="k">Based in</span>
+              <span>Orlando, Florida</span>
+            </li>
+            <li>
+              <span class="k">CV</span>
+              <span>CV available on request.</span>
+            </li>
+          </ul>
+        </aside>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const form = document.getElementById('contact-form') as HTMLFormElement | null;
+  const statusEl = document.getElementById('form-status');
+  const submitBtn = document.getElementById('submit-btn') as HTMLButtonElement | null;
+
+  if (form && statusEl && submitBtn) {
+    const topicSel = form.elements.namedItem('topic') as HTMLSelectElement;
+    const msg = form.elements.namedItem('message') as HTMLTextAreaElement;
+
+    // ?topic=cv (linked from the footer) pre-selects "CV request" and prefills the message.
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('topic') === 'cv') {
+      topicSel.value = 'CV request';
+      if (!msg.value.trim()) msg.value = 'Hi Julian, could you share your CV?';
+    }
+
+    const setStatus = (state: 'sending' | 'sent' | 'error', text: string) => {
+      statusEl.dataset.state = state;
+      statusEl.textContent = text;
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const key = form.dataset.key ?? '';
+      if (!key) return;
+
+      const fd = new FormData(form);
+      const topic = String(fd.get('topic') ?? '');
+      const payload = {
+        access_key: key,
+        subject: `julianp-cs.dev — ${topic}`,
+        from_name: 'julianp-cs.dev',
+        name: fd.get('name'),
+        email: fd.get('email'),
+        organization: fd.get('organization') ?? '',
+        topic,
+        message: fd.get('message'),
+        botcheck: fd.get('botcheck') === 'on',
+      };
+
+      submitBtn.disabled = true;
+      setStatus('sending', 'Sending…');
+      try {
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success) {
+          form.reset();
+          setStatus('sent', 'Sent ✓ — thank you. I’ll be in touch.');
+        } else {
+          throw new Error(data.message || 'Submission failed');
+        }
+      } catch {
+        setStatus('error', 'Something went wrong. Please try again, or reach out on LinkedIn.');
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  }
+</script>
+
+<style>
+  .contact-head { max-width: 1100px; }
+  .contact-head .eyebrow { margin-bottom: 32px; }
+  .display { margin-bottom: 28px; }
+  .contact-head .lede { color: var(--ink-2); }
+
+  .contact-grid {
+    margin-top: clamp(56px, 9vh, 104px);
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: clamp(48px, 7vw, 120px);
+    align-items: start;
+  }
+
+  .notice {
+    font-family: var(--f-mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.02em;
+    line-height: 1.5;
+    color: var(--ink-2);
+    border: 1px solid var(--line-2);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 40px;
+  }
+  .notice a { color: var(--ink); }
+
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; }
+  .field { display: flex; flex-direction: column; margin-bottom: 36px; }
+
+  .field label {
+    font-family: var(--f-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 8px;
+  }
+  .field label .opt { text-transform: none; letter-spacing: 0.04em; opacity: 0.8; }
+
+  .field input,
+  .field select,
+  .field textarea {
+    width: 100%;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 1.05rem;
+    letter-spacing: -0.01em;
+    border: 0;
+    border-bottom: 1px solid var(--line-2);
+    border-radius: 0;
+    padding: 10px 0 12px;
+    outline: none;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  .field textarea { min-height: 150px; resize: vertical; line-height: 1.55; }
+  .field select {
+    appearance: none;
+    -webkit-appearance: none;
+    background-color: transparent;
+    background-image:
+      linear-gradient(45deg, transparent 50%, var(--ink-3) 50%),
+      linear-gradient(135deg, var(--ink-3) 50%, transparent 50%);
+    background-position: calc(100% - 12px) 55%, calc(100% - 7px) 55%;
+    background-size: 5px 5px;
+    background-repeat: no-repeat;
+    padding-right: 28px;
+    cursor: pointer;
+  }
+  .field option { background: #0e0e12; color: var(--ink); }
+
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus {
+    border-bottom-color: var(--accent);
+    box-shadow: 0 1px 0 0 var(--accent);
+  }
+  .field input:-webkit-autofill {
+    -webkit-text-fill-color: var(--ink);
+    transition: background-color 9999s;
+  }
+
+  .form-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 20px 28px;
+    margin-top: 8px;
+  }
+  .btn:disabled { opacity: 0.35; pointer-events: none; }
+  .form-status {
+    font-family: var(--f-mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.02em;
+    color: var(--ink-2);
+    min-height: 1.2em;
+  }
+  .form-status[data-state='sent'] { color: var(--ink); }
+  .form-status[data-state='error'] { color: var(--accent-2); }
+
+  .side-list { list-style: none; border-top: 1px solid var(--line); }
+  .side-list li {
+    display: flex;
+    align-items: baseline;
+    gap: 20px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .side-list .k {
+    flex: 0 0 96px;
+    font-family: var(--f-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .side-list a {
+    font-size: clamp(1.05rem, 1.6vw, 1.3rem);
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    transition: color 0.25s ease;
+  }
+  .side-list a:hover { color: var(--accent); }
+  .side-list span:not(.k) { font-size: clamp(1.05rem, 1.6vw, 1.3rem); letter-spacing: -0.01em; }
+
+  @media (max-width: 820px) {
+    .contact-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .field-row { grid-template-columns: 1fr; }
+  }
+</style>

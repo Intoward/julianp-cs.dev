@@ -1,0 +1,23 @@
+<section class="section outro" aria-labelledby="outro-h">
+  <div class="shell inner">
+    <p class="eyebrow reveal"><span class="num">—</span> Fin <span class="jp">終</span></p>
+    <h2 id="outro-h" class="h1 reveal" style="--d: .08s">More work, <em>less light.</em></h2>
+    <div class="actions reveal" style="--d: .16s">
+      <a class="btn" href="/projects"><span>See the projects</span> <span class="arrow" aria-hidden="true">→</span></a>
+      <a class="btn btn--ghost" href="/about"><span>About Julian P.</span> <span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .outro { padding-block: clamp(100px, 18vh, 220px); text-align: center; position: relative; }
+  .outro::before {
+    content: ''; position: absolute; left: 50%; top: 0; width: min(520px, 70vw); height: 1px;
+    transform: translateX(-50%);
+    background: linear-gradient(90deg, transparent, rgb(255 42 58 / 0.8), transparent);
+    box-shadow: 0 0 18px rgb(255 42 58 / 0.4);
+  }
+  .inner { display: flex; flex-direction: column; align-items: center; gap: clamp(20px, 3vh, 32px); }
+  .h1 em { color: var(--fx-amber, #ff9a3c); }
+  .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 12px; }
+</style>

@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import ArtHero from '../components/art/ArtHero.astro';
+import ArtIntro from '../components/art/ArtIntro.astro';
+import ArtGallery from '../components/art/ArtGallery.astro';
+import Lightbox from '../components/art/Lightbox.astro';
+import ArtOutro from '../components/art/ArtOutro.astro';
+---
+
+<Base
+  title="Art"
+  theme="art"
+  description="Fxcheux — virtual car photography at dusk and night, composed in-engine and graded by hand in Adobe Lightroom."
+>
+  <div class="art">
+    <ArtHero />
+    <ArtIntro />
+    <ArtGallery />
+    <ArtOutro />
+    <Lightbox />
+  </div>
+</Base>
+
+<style is:global>
+  body[data-theme='art'] { background: #050506; }
+  .art {
+    --fx-teal: #2a8a91;
+    --fx-amber: #ff9a3c;
+    --fx-red: #ff2a3a;
+    --accent: var(--fx-amber);
+    background: #050506;
+  }
+  .art :focus-visible { outline-color: var(--fx-amber); }
+  .art ::selection { background: var(--fx-amber); }
+</style>

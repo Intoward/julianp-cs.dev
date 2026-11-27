@@ -1,0 +1,285 @@
+---
+import Base from '../layouts/Base.astro';
+import { Image } from 'astro:assets';
+import { projects } from '../data/projects';
+---
+
+<Base title="Projects" theme="projects" description="Selected engineering and research projects by Julian P. — spectrum cartography for DEVCOM ARL, robotic kinematics, full-stack systems, and startup work.">
+  <div class="pj">
+    <!-- ======== hero ======== -->
+    <header class="pj-hero">
+      <div class="pj-nebula" aria-hidden="true"></div>
+      <div class="pj-rings" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div class="shell pj-hero-in">
+        <p class="eyebrow reveal"><span class="num">02</span> Projects <span class="jp">作品</span></p>
+        <h1 class="display reveal" style="--d:.06s">Selected <em>work</em></h1>
+        <p class="lede reveal" style="--d:.12s">Research engineering where the hard part is the real world: sparse signals, constrained motion, shipping software with a team, and building a company in a weekend.</p>
+        <ol class="pj-index reveal" style="--d:.18s">
+          {projects.map((p) => (
+            <li><a href={`#${p.id}`}><span class="mono">{p.no}</span>{p.title}<span class="mono pj-index-when">{p.when}</span></a></li>
+          ))}
+        </ol>
+      </div>
+    </header>
+
+    <!-- ======== stream ======== -->
+    <section class="shell pj-layout" aria-label="Projects">
+      <nav class="pj-menu" aria-label="Project index">
+        <ol>
+          {projects.map((p) => (
+            <li><a href={`#${p.id}`} data-menu={p.id}><span class="mono">{p.no}</span>{p.title.split(' — ')[0]}</a></li>
+          ))}
+        </ol>
+      </nav>
+
+      <div class="pj-stream">
+        {projects.map((p) => (
+          <article class="pj-item" id={p.id} data-item={p.id}>
+            <figure class:list={['pj-cover reveal', { light: p.cover.kind === 'image' && p.cover.light }]}>
+              {p.cover.kind === 'image' ? (
+                <Image src={p.cover.src} alt={p.cover.alt} widths={[640, 1000, 1400, 2000]} sizes="(max-width: 900px) 92vw, 62vw" class:list={[p.cover.fit === 'contain' ? 'contain' : 'cover']} />
+              ) : (
+                <video class="cover" src={p.cover.src} poster={p.cover.poster} muted playsinline loop preload="none" aria-label={p.cover.alt} data-autoplay></video>
+              )}
+              <span class="pj-cover-glow" aria-hidden="true"></span>
+            </figure>
+
+            <div class="pj-head reveal">
+              <p class="mono pj-kicker"><span>{p.no}</span>{p.kicker}</p>
+              <h2 class="h1">{p.title}</h2>
+              <dl class="pj-meta mono">
+                <div><dt>Role</dt><dd>{p.role}</dd></div>
+                <div><dt>When</dt><dd>{p.when}</dd></div>
+                <div><dt>Team</dt><dd>{p.team}</dd></div>
+              </dl>
+            </div>
+
+            <p class="lede pj-summary reveal">{p.summary}</p>
+            {p.equation && <p class="pj-eq reveal">{p.equation}</p>}
+
+            <div class="pj-body">
+              <div class="pj-sections">
+                {p.sections.map((s) => (
+                  <section class="pj-sec reveal">
+                    <h3 class="mono">{s.h}</h3>
+                    <div class="body">{s.body.map((b) => <p>{b}</p>)}</div>
+                  </section>
+                ))}
+              </div>
+              <aside class="pj-side reveal">
+                <ul class="pj-metrics">
+                  {p.metrics.map((m) => <li><strong>{m.value}</strong><span>{m.label}</span></li>)}
+                </ul>
+                <p class="mono pj-stack-k">Stack</p>
+                <ul class="tags">{p.stack.map((t) => <li>{t}</li>)}</ul>
+              </aside>
+            </div>
+
+            {p.figures.length > 0 && (
+              <div class="pj-figs">
+                {p.figures.map((f) => (
+                  <figure class:list={['pj-fig reveal', { wide: f.wide, light: f.light }]}>
+                    <div class="pj-fig-frame">
+                      <Image src={f.src} alt={f.alt} widths={[480, 900, 1400]} sizes={f.wide ? '(max-width: 900px) 92vw, 62vw' : '(max-width: 900px) 92vw, 31vw'} />
+                    </div>
+                    <figcaption class="mono">{f.caption}</figcaption>
+                  </figure>
+                ))}
+              </div>
+            )}
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- ======== cloudscape ======== -->
+    <section class="pj-sky" aria-label="Closing" data-sky>
+      <canvas class="pj-sky-canvas" aria-hidden="true"></canvas>
+      <div class="pj-sky-fallback" aria-hidden="true"></div>
+      <div class="shell pj-sky-copy">
+        <p class="eyebrow reveal">Next</p>
+        <p class="h1 reveal">Ideas worth <em>carving</em> into something real.</p>
+        <div class="pj-sky-cta reveal">
+          <a class="btn" href="/auriel">Auriel Systems <span class="arrow">→</span></a>
+          <a class="btn btn--ghost" href="/contact">Start a conversation</a>
+        </div>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .pj {
+    --neon-pink: #ff4fd8;
+    --neon-blue: #4fb8ff;
+    --neon-violet: #9a7bff;
+    --pj-bg: #0a0720;
+    background: var(--pj-bg);
+    color: var(--ink);
+    position: relative;
+  }
+
+  /* ---------------- hero ---------------- */
+  .pj-hero { position: relative; overflow: hidden; padding: calc(var(--nav-h) + 12vh) 0 12vh; min-height: 92vh; display: flex; align-items: flex-end; }
+  .pj-nebula {
+    position: absolute; inset: -20%;
+    background:
+      radial-gradient(40% 35% at 72% 38%, rgb(255 79 216 / .38), transparent 70%),
+      radial-gradient(35% 30% at 85% 60%, rgb(79 184 255 / .3), transparent 70%),
+      radial-gradient(50% 45% at 20% 80%, rgb(154 123 255 / .25), transparent 70%),
+      radial-gradient(120% 80% at 50% 100%, #1b0f45, transparent 70%),
+      var(--pj-bg);
+    filter: saturate(1.2);
+    animation: drift 24s ease-in-out infinite alternate;
+  }
+  @keyframes drift { to { transform: translate3d(-3%, 2%, 0) scale(1.05); } }
+  .pj-hero::after { /* starfield */
+    content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .7;
+    background-image:
+      radial-gradient(1px 1px at 12% 22%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 33% 64%, #fff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 58% 18%, #ffd6f5 50%, transparent 51%), radial-gradient(1px 1px at 81% 34%, #fff 50%, transparent 51%),
+      radial-gradient(1px 1px at 91% 78%, #cfe9ff 50%, transparent 51%), radial-gradient(1px 1px at 46% 86%, #fff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 6% 70%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 67% 52%, #fff 50%, transparent 51%);
+    background-size: 600px 600px;
+  }
+  .pj-rings { position: absolute; right: 8vw; top: 18vh; width: min(46vw, 560px); aspect-ratio: 1; pointer-events: none; }
+  .pj-rings span { position: absolute; border-radius: 50%; inset: 0; border: 2px solid var(--neon-pink); box-shadow: 0 0 18px var(--neon-pink), inset 0 0 18px var(--neon-pink); opacity: .85; animation: ringf 9s ease-in-out infinite; }
+  .pj-rings span:nth-child(2) { inset: 18% 4% 34% 40%; border-color: var(--neon-blue); box-shadow: 0 0 14px var(--neon-blue), inset 0 0 14px var(--neon-blue); animation-delay: -3s; }
+  .pj-rings span:nth-child(3) { inset: 8% 46% 56% 6%; border-color: var(--neon-violet); box-shadow: 0 0 12px var(--neon-violet), inset 0 0 12px var(--neon-violet); animation-delay: -6s; border-width: 1.5px; }
+  @keyframes ringf { 50% { transform: translateY(-10px) rotate(4deg); opacity: 1; } }
+  .pj-hero-in { position: relative; z-index: 1; }
+  .pj-hero .display { margin-top: 22px; text-shadow: 0 0 40px rgb(255 79 216 / .25); }
+  .pj-hero .display em { color: var(--neon-pink); text-shadow: 0 0 24px rgb(255 79 216 / .6); }
+  .pj-hero .lede { margin-top: 26px; color: rgb(243 240 234 / .82); }
+  .pj-index { list-style: none; margin-top: 54px; border-top: 1px solid rgb(255 255 255 / .14); max-width: 900px; }
+  .pj-index a { display: flex; align-items: baseline; gap: 18px; padding: 16px 0; border-bottom: 1px solid rgb(255 255 255 / .1); text-decoration: none; font-size: clamp(1rem, 1.5vw, 1.2rem); transition: color .25s ease, padding .35s var(--ease-out); }
+  .pj-index a:hover { color: #fff; padding-left: 10px; }
+  .pj-index .mono { color: var(--neon-pink); font-size: .75rem; }
+  .pj-index-when { margin-left: auto; color: var(--ink-3) !important; }
+
+  /* ---------------- stream ---------------- */
+  .pj-layout { display: grid; grid-template-columns: clamp(200px, 20vw, 270px) minmax(0, 1fr); gap: clamp(28px, 4vw, 64px); padding-top: 10vh; }
+  .pj-menu { position: sticky; top: calc(var(--nav-h) + 40px); align-self: start; }
+  .pj-menu ol { list-style: none; display: grid; gap: 14px; }
+  .pj-menu a { display: grid; gap: 4px; text-decoration: none; font-size: clamp(1.1rem, 1.5vw, 1.4rem); font-family: var(--f-serif); line-height: 1.1; color: var(--ink-3); transition: color .35s ease; }
+  .pj-menu a .mono { font-size: .7rem; color: inherit; font-family: var(--f-mono); }
+  .pj-menu a:hover { color: var(--ink-2); }
+  .pj-menu a.active { color: #fff; }
+  .pj-menu a.active .mono { color: var(--neon-pink); text-shadow: 0 0 10px var(--neon-pink); }
+
+  .pj-stream { border-left: 1px solid rgb(255 255 255 / .1); padding-left: clamp(24px, 4vw, 64px); display: grid; gap: clamp(120px, 18vh, 200px); padding-bottom: 18vh; }
+  .pj-item { scroll-margin-top: calc(var(--nav-h) + 30px); }
+  .pj-cover {
+    position: relative; aspect-ratio: 16 / 8; border-radius: 14px; overflow: hidden; margin: 0;
+    background: #120c30; border: 1px solid rgb(255 255 255 / .12);
+    margin-right: calc(var(--gutter) * -1);
+  }
+  .pj-cover.light { background: #fff; aspect-ratio: auto; }
+  .pj-cover.light img { height: auto; }
+  .pj-cover img, .pj-cover video { width: 100%; height: 100%; display: block; }
+  .pj-cover .cover { object-fit: cover; }
+  .pj-cover .contain { object-fit: contain; padding: 2%; }
+  .pj-cover video.cover { object-fit: contain; background: #f0f0f0; }
+  .pj-cover-glow { position: absolute; inset: auto 8% -1px 8%; height: 2px; background: linear-gradient(90deg, transparent, var(--neon-pink), var(--neon-blue), transparent); box-shadow: 0 0 18px var(--neon-pink); }
+
+  .pj-head { margin-top: 40px; display: grid; gap: 18px; }
+  .pj-kicker { color: var(--ink-2); font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; display: flex; gap: 14px; }
+  .pj-kicker span { color: var(--neon-pink); }
+  .pj-head .h1 { font-size: clamp(2.2rem, 4.6vw, 4.2rem); max-width: 20ch; }
+  .pj-meta { display: flex; flex-wrap: wrap; gap: 10px 34px; font-size: .78rem; }
+  .pj-meta dt { color: var(--ink-3); text-transform: uppercase; letter-spacing: .14em; font-size: .64rem; margin-bottom: 4px; }
+  .pj-meta dd { color: var(--ink); }
+  .pj-summary { margin-top: 30px; max-width: 62ch; }
+  .pj-eq { margin-top: 22px; font-family: var(--f-serif); font-style: italic; font-size: clamp(1.3rem, 2.2vw, 1.8rem); color: var(--neon-blue); text-shadow: 0 0 18px rgb(79 184 255 / .4); }
+
+  .pj-body { margin-top: 40px; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 64px); }
+  .pj-sections { display: grid; gap: 30px; }
+  .pj-sec h3 { font-size: .7rem; letter-spacing: .18em; text-transform: uppercase; color: var(--neon-pink); margin-bottom: 12px; font-weight: 500; }
+  .pj-sec .body { color: rgb(243 240 234 / .78); }
+  .pj-metrics { list-style: none; border-top: 1px solid rgb(255 255 255 / .12); }
+  .pj-metrics li { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid rgb(255 255 255 / .12); }
+  .pj-metrics strong { font-family: var(--f-serif); font-weight: 400; font-size: 2rem; line-height: 1; color: #fff; }
+  .pj-metrics span { font-size: .8rem; color: var(--ink-2); text-align: right; }
+  .pj-stack-k { margin: 26px 0 12px; font-size: .66rem; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
+  .pj .tags li { border-color: rgb(255 255 255 / .16); }
+
+  .pj-figs { margin-top: 56px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .pj-fig { margin: 0; }
+  .pj-fig.wide { grid-column: 1 / -1; }
+  .pj-fig-frame { border-radius: 10px; overflow: hidden; border: 1px solid rgb(255 255 255 / .1); background: #120c30; }
+  .pj-fig.light .pj-fig-frame { background: #fff; }
+  .pj-fig-frame img { width: 100%; height: auto; display: block; }
+  .pj-fig figcaption { margin-top: 10px; font-size: .72rem; color: var(--ink-3); line-height: 1.5; }
+
+  /* ---------------- cloudscape ---------------- */
+  .pj-sky { position: relative; height: 120vh; min-height: 720px; overflow: hidden;
+    background: linear-gradient(180deg, var(--pj-bg) 0%, #1b1150 30%, #43307f 58%, #8a5aa8 78%, #d78bbf 100%); }
+  .pj-sky-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.4s ease; }
+  .pj-sky.live .pj-sky-canvas { opacity: 1; }
+  .pj-sky-fallback { position: absolute; inset: auto 0 0; height: 40%; background: radial-gradient(60% 80% at 30% 100%, #ffc2e4, transparent 70%), radial-gradient(60% 80% at 75% 100%, #9fb4ff, transparent 70%); opacity: .6; }
+  .pj-sky.live .pj-sky-fallback { opacity: 0; transition: opacity 1.4s ease; }
+  .pj-sky-copy { position: absolute; left: 0; right: 0; top: 11vh; z-index: 1; text-align: center; }
+  .pj-sky-copy .h1 { max-width: 16ch; margin: 18px auto 0; text-shadow: 0 0 30px rgb(10 7 32 / .8); }
+  .pj-sky-copy .h1 em { color: var(--neon-pink); }
+  .pj-sky-copy .eyebrow { justify-content: center; }
+  .pj-sky-cta { margin-top: 26px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+  @media (max-width: 900px) {
+    .pj-layout { grid-template-columns: 1fr; }
+    .pj-menu { display: none; }
+    .pj-stream { border-left: 0; padding-left: 0; }
+    .pj-cover { margin-right: 0; aspect-ratio: 16 / 10; }
+    .pj-body { grid-template-columns: 1fr; }
+    .pj-figs { grid-template-columns: 1fr; }
+    .pj-rings { width: 70vw; right: -10vw; top: 12vh; opacity: .6; }
+  }
+</style>
+
+<script>
+  import { reducedMotion } from '../scripts/smooth';
+  import { webglAvailable } from '../scenes/lib/tier';
+
+  // active state in the sticky menu
+  const links = new Map(Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-menu]')).map((a) => [a.dataset.menu!, a]));
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) {
+          links.forEach((a) => a.classList.remove('active'));
+          links.get((e.target as HTMLElement).dataset.item!)?.classList.add('active');
+        }
+      }
+    },
+    { rootMargin: '-45% 0px -50% 0px' },
+  );
+  document.querySelectorAll('[data-item]').forEach((el) => io.observe(el));
+
+  // autoplay muted cover videos only while visible
+  const vio = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      const v = e.target as HTMLVideoElement;
+      if (e.isIntersecting && !reducedMotion()) v.play().catch(() => {});
+      else v.pause();
+    }
+  }, { threshold: 0.25 });
+  document.querySelectorAll<HTMLVideoElement>('video[data-autoplay]').forEach((v) => vio.observe(v));
+
+  // lazy cloudscape
+  const sky = document.querySelector<HTMLElement>('[data-sky]')!;
+  if (webglAvailable()) {
+    let scene: import('../scenes/projects/cloudscape').Cloudscape | null = null;
+    let loading = false;
+    new IntersectionObserver(async ([e]) => {
+      if (e.isIntersecting && !scene && !loading) {
+        loading = true;
+        const { Cloudscape } = await import('../scenes/projects/cloudscape');
+        scene = new Cloudscape(sky.querySelector('canvas')!);
+        await scene.init();
+        sky.classList.add('live');
+      }
+      if (!scene) return;
+      e.isIntersecting && !reducedMotion() ? scene.start() : scene.stop();
+      if (reducedMotion() && e.isIntersecting) { scene.start(); requestAnimationFrame(() => scene?.stop()); }
+    }, { rootMargin: '300px 0px' }).observe(sky);
+  }
+</script>

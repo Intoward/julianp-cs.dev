@@ -1,3 +1,392 @@
-<section id="capabilities" class="tech" style="min-height:100vh;background:var(--sunset)">
-  <div class="shell section"><h2 class="h1">Capabilities</h2></div>
+---
+import { palm } from './palms';
+import { rng } from '../../scenes/lib/textures-node';
+import { now, interests, capabilities, experience, publications, education, coursework, honors, toolchain } from '../../data/cv';
+
+// ---- build-time SVG scenery ----
+const r = rng(42);
+const stars = Array.from({ length: 90 }, () => ({
+  x: (r() * 1600).toFixed(0),
+  y: (r() * 420).toFixed(0),
+  s: (r() * 1.4 + 0.4).toFixed(2),
+  d: (r() * 6).toFixed(2),
+}));
+const backPalms = [palm(150, 812, 360, 0.1, 3), palm(300, 818, 290, -0.08, 5), palm(1470, 814, 330, -0.12, 9)].join('');
+const frontPalms = [palm(10, 1010, 640, 0.18, 11), palm(165, 1020, 500, 0.06, 13), palm(1590, 1012, 600, -0.2, 17)].join('');
+const trajectory = 'M1160,786 C1166,600 1210,430 1300,300 S1520,70 1720,-80';
+---
+
+<section id="capabilities" class="tech" aria-labelledby="tech-title" data-tech>
+  <div class="tech-sky" aria-hidden="true">
+    <svg class="sky-svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice">
+      <defs>
+        <radialGradient id="sun" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stop-color="#fff6d8" />
+          <stop offset=".55" stop-color="#ffd27a" />
+          <stop offset="1" stop-color="#ff9b52" />
+        </radialGradient>
+        <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stop-color="#ffe0a0" stop-opacity=".55" />
+          <stop offset="1" stop-color="#ff8a5f" stop-opacity="0" />
+        </radialGradient>
+        <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#5a2a6e" />
+          <stop offset="1" stop-color="#1b0c2e" />
+        </linearGradient>
+        <linearGradient id="plume" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stop-color="#fff4ec" stop-opacity=".95" />
+          <stop offset="1" stop-color="#ffd1e6" stop-opacity=".55" />
+        </linearGradient>
+        <mask id="sunCut">
+          <rect x="0" y="0" width="1600" height="1000" fill="#fff" />
+          {[0, 1, 2, 3, 4].map((i) => <rect x="0" y={700 + i * 18 + i * i * 1.5} width="1600" height={3 + i * 1.6} fill="#000" />)}
+        </mask>
+        <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7" /></filter>
+        <filter id="softer" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18" /></filter>
+      </defs>
+
+      <g class="stars">
+        {stars.map((s) => <circle cx={s.x} cy={s.y} r={s.s} style={`animation-delay:-${s.d}s`} />)}
+      </g>
+
+      <circle cx="800" cy="770" r="330" fill="url(#sunGlow)" />
+      <circle class="sun" cx="800" cy="770" r="190" fill="url(#sun)" mask="url(#sunCut)" />
+
+      <!-- distant coast + launch complex -->
+      <path d="M0,792 C180,780 300,788 470,784 C640,780 700,790 860,786 C1020,782 1100,776 1250,784 C1400,790 1500,784 1600,788 L1600,1000 L0,1000Z" fill="#3a1a4c" />
+      <g class="pad" fill="#2a1238">
+        <rect x="1140" y="700" width="9" height="86" />
+        <rect x="1131" y="716" width="26" height="4" />
+        <rect x="1131" y="742" width="26" height="4" />
+        <rect x="1176" y="732" width="5" height="54" />
+        <rect x="1110" y="780" width="96" height="8" />
+      </g>
+
+      <!-- sea with sun reflection -->
+      <rect x="0" y="800" width="1600" height="200" fill="url(#sea)" />
+      <g class="glints" fill="#ffd8a0">
+        {Array.from({ length: 12 }, (_, i) => (
+          <rect x={800 - (150 - i * 9)} y={810 + i * 14} width={(150 - i * 9) * 2} height={2 + (i % 3)} rx="2" opacity={0.75 - i * 0.05} style={`animation-delay:-${i * 0.37}s`} />
+        ))}
+      </g>
+
+      <!-- launch: plume + rocket follow the trajectory as the section scrolls -->
+      <g class="launch">
+        <ellipse class="ground-cloud" cx="1160" cy="782" rx="120" ry="34" fill="#fbe7ef" filter="url(#softer)" />
+        <path class="plume plume-wide" d={trajectory} fill="none" stroke="url(#plume)" stroke-width="34" stroke-linecap="round" filter="url(#softer)" />
+        <path class="plume plume-mid" d={trajectory} fill="none" stroke="#fff3f6" stroke-width="12" stroke-linecap="round" filter="url(#soft)" opacity=".85" />
+        <path class="trajectory" d={trajectory} fill="none" stroke="none" />
+        <g class="rocket">
+          <ellipse cx="0" cy="34" rx="7" ry="22" fill="#fff1c2" filter="url(#soft)" />
+          <ellipse cx="0" cy="26" rx="3.5" ry="11" fill="#ffffff" />
+          <rect x="-5" y="-22" width="10" height="40" rx="2" fill="#e9772b" />
+          <rect x="-9.5" y="-14" width="4.5" height="32" rx="2" fill="#f6f2ea" />
+          <rect x="5" y="-14" width="4.5" height="32" rx="2" fill="#f6f2ea" />
+          <path d="M-5,-22 L-3.5,-30 L3.5,-30 L5,-22Z" fill="#f6f2ea" />
+          <path d="M-3.5,-30 L0,-40 L3.5,-30Z" fill="#f6f2ea" />
+        </g>
+      </g>
+
+      <g class="palms back" fill="#3b1a52" stroke="#3b1a52" stroke-width="3" stroke-linecap="round" set:html={backPalms} />
+      <g class="palms front" fill="#1d0c2c" stroke="#1d0c2c" stroke-width="4.5" stroke-linecap="round" set:html={frontPalms} />
+    </svg>
+  </div>
+
+  <div class="tech-content">
+    <!-- 01 · positioning -->
+    <div class="shell tech-intro">
+      <p class="eyebrow reveal"><span class="num">01</span> Capabilities <span class="jp">技術</span></p>
+      <h2 id="tech-title" class="h1 reveal" style="--d:.05s">I build machines that <em>see</em>, <em>reason</em>, and <em>act</em> in the physical world.</h2>
+      <p class="lede reveal" style="--d:.1s">
+        Computer vision researcher at UCF&rsquo;s Institute for Simulation &amp; Training and founder of Auriel Systems.
+        My work spans perception, learning from sparse and multimodal sensor data, robotics, and scientific machine learning —
+        with a habit of carrying ideas from a notebook all the way to hardware.
+      </p>
+      <ul class="facts mono reveal" style="--d:.15s">
+        <li><span>Now</span>Researcher — UCF Institute for Simulation &amp; Training</li>
+        <li><span>Building</span>Auriel Systems — founder</li>
+        <li><span>Next</span>M.S. Computer Science, UCF — Spring 2027</li>
+        <li><span>Aim</span>Ph.D. in Physical AI &amp; autonomous systems</li>
+      </ul>
+    </div>
+
+    <!-- 02 · now -->
+    <div class="shell tech-block">
+      <header class="block-head reveal">
+        <p class="eyebrow"><span class="num">1.1</span> Currently</p>
+      </header>
+      <div class="now-grid">
+        {now.map((n, i) => (
+          <article class="glass now-card reveal" style={`--d:${i * 0.08}s`}>
+            <p class="mono now-when">{n.when}</p>
+            <h3 class="h3">{n.org}</h3>
+            <p class="now-parent">{n.parent}</p>
+            <p class="now-role">{n.role}</p>
+            <p class="now-blurb">{n.blurb}</p>
+            {n.href && <a class="now-link mono" href={n.href}>Read more →</a>}
+          </article>
+        ))}
+      </div>
+      <div class="interests reveal">
+        <p class="mono interests-k">Research interests</p>
+        <ul class="tags tags--light">{interests.map((t) => <li>{t}</li>)}</ul>
+      </div>
+    </div>
+
+    <!-- 03 · capabilities -->
+    <div class="shell tech-block">
+      <header class="block-head reveal">
+        <p class="eyebrow"><span class="num">1.2</span> What I bring</p>
+        <h3 class="h2">Engineering &amp; research <em>capabilities</em></h3>
+      </header>
+      <div class="cap-grid">
+        {capabilities.map((c, i) => (
+          <article class="glass cap reveal" style={`--d:${(i % 3) * 0.07}s`}>
+            <p class="cap-no mono">{c.no}</p>
+            <h4 class="h3">{c.title}</h4>
+            <p class="cap-copy">{c.copy}</p>
+            <ul class="tags tags--light">{c.tools.map((t) => <li>{t}</li>)}</ul>
+          </article>
+        ))}
+      </div>
+    </div>
+
+    <!-- 04 · experience -->
+    <div class="shell tech-block">
+      <header class="block-head reveal">
+        <p class="eyebrow"><span class="num">1.3</span> Research &amp; experience</p>
+        <h3 class="h2">Where the work <em>happened</em></h3>
+      </header>
+      <ol class="timeline glass">
+        {experience.map((e) => (
+          <li class="tl reveal">
+            <p class="tl-when mono">{e.when}</p>
+            <div class="tl-main">
+              <p class="tl-org">{e.org}</p>
+              <p class="tl-role">{e.role}<span class="tl-tag mono">{e.tag}</span></p>
+              {e.context && <p class="tl-ctx mono">{e.context}</p>}
+            </div>
+            <ul class="tl-points">{e.points.map((p) => <li>{p}</li>)}</ul>
+          </li>
+        ))}
+      </ol>
+    </div>
+
+    <!-- 05 · publications -->
+    <div class="shell tech-block">
+      <header class="block-head reveal">
+        <p class="eyebrow"><span class="num">1.4</span> Publications &amp; presentations</p>
+      </header>
+      <ol class="pubs">
+        {publications.map((p) => (
+          <li class="pub glass reveal">
+            <p class="pub-year mono">{p.year}</p>
+            <div>
+              <p class="pub-title">{p.title}</p>
+              <p class="pub-authors">{p.authors}</p>
+              <p class="pub-venue mono">{p.venue} · {p.kind}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+
+    <!-- 06 · education / honors / toolchain -->
+    <div class="shell tech-block">
+      <div class="triple">
+        <section class="glass tri reveal" aria-labelledby="edu-h">
+          <p id="edu-h" class="eyebrow"><span class="num">1.5</span> Education</p>
+          <ul class="edu">
+            {education.map((e) => (
+              <li><span class="mono">{e.when}</span><strong>{e.what}</strong><em>{e.where}</em></li>
+            ))}
+          </ul>
+          <p class="mono tri-k">Selected coursework</p>
+          <p class="tri-small">{coursework.join(' · ')}</p>
+        </section>
+        <section class="glass tri reveal" style="--d:.07s" aria-labelledby="hon-h">
+          <p id="hon-h" class="eyebrow"><span class="num">1.6</span> Honors &amp; certifications</p>
+          <ul class="honors">
+            {honors.map((h) => <li><strong>{h.what}</strong><span>{h.note}</span></li>)}
+          </ul>
+          <p class="mono tri-k">Languages</p>
+          <p class="tri-small">English · German (advanced)</p>
+        </section>
+        <section class="glass tri reveal" style="--d:.14s" aria-labelledby="tool-h">
+          <p id="tool-h" class="eyebrow"><span class="num">1.7</span> Toolchain</p>
+          {Object.entries(toolchain).map(([k, v]) => (
+            <div class="tool-row">
+              <p class="mono tri-k">{k}</p>
+              <ul class="tags tags--light">{v.map((t) => <li>{t}</li>)}</ul>
+            </div>
+          ))}
+        </section>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="shell tech-cta reveal">
+      <p class="cta-line">Want the deep dives?</p>
+      <div class="cta-row">
+        <a class="btn" href="/projects">Explore the projects <span class="arrow">→</span></a>
+        <a class="btn btn--ghost" href="/auriel">Auriel Systems <span class="arrow">→</span></a>
+        <a class="btn btn--ghost" href="/contact?topic=cv">CV on request</a>
+      </div>
+    </div>
+  </div>
 </section>
+
+<style>
+  .tech {
+    position: relative;
+    z-index: 3;
+    margin-top: -60vh;
+    color: #fff;
+    --feather: 30vh;
+  }
+  .tech-sky {
+    position: sticky; top: 0; height: 100vh; height: 100lvh;
+    margin-bottom: -100vh; margin-bottom: -100lvh;
+    overflow: hidden;
+    background: linear-gradient(180deg, #4c5fca 0%, #813dbb 22%, #cc46a0 44%, #f76685 62%, #ff885f 80%, #ffa948 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--feather));
+    mask-image: linear-gradient(to bottom, transparent 0, #000 var(--feather));
+  }
+  .sky-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .stars circle { fill: #fff; opacity: .55; animation: tw 6s ease-in-out infinite; }
+  @keyframes tw { 0%, 100% { opacity: .15; } 50% { opacity: .75; } }
+  .glints rect { animation: glint 3.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes glint { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(.82); } }
+  .palms .fronds { animation: sway 7s ease-in-out infinite; }
+  .palms.back .fronds { animation-duration: 9s; }
+  @keyframes sway { 0%, 100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.2deg); } }
+  .plume { stroke-dasharray: 0 99999; }
+  .ground-cloud { transform-box: fill-box; transform-origin: center; transform: scale(0); opacity: .9; }
+  .rocket { opacity: 0; }
+
+  .tech-content { position: relative; z-index: 1; padding: calc(var(--feather) + 6vh) 0 clamp(80px, 12vh, 140px); }
+  .tech-intro { padding-top: clamp(40px, 10vh, 120px); padding-bottom: clamp(40px, 8vh, 100px); }
+  .tech-intro .h1 { max-width: 17ch; margin-top: 26px; text-shadow: 0 2px 30px rgb(40 10 70 / .35); }
+  .tech-intro .lede { margin-top: 28px; color: rgb(255 255 255 / .9); max-width: 58ch; }
+  .tech .eyebrow { color: rgb(255 255 255 / .78); }
+  .tech .eyebrow .jp { color: rgb(255 255 255 / .55); }
+
+  .facts { list-style: none; margin-top: 40px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid rgb(255 255 255 / .28); }
+  .facts li { padding: 16px 18px 0 0; font-size: .78rem; line-height: 1.5; color: rgb(255 255 255 / .92); }
+  .facts li span { display: block; color: rgb(255 255 255 / .6); text-transform: uppercase; letter-spacing: .16em; font-size: .66rem; margin-bottom: 6px; }
+
+  .tech .glass {
+    background: rgb(30 10 56 / .46);
+    border: 1px solid rgb(255 255 255 / .2);
+    backdrop-filter: blur(22px) saturate(1.25);
+    -webkit-backdrop-filter: blur(22px) saturate(1.25);
+    box-shadow: 0 20px 60px -30px rgb(30 0 60 / .6), inset 0 1px 0 rgb(255 255 255 / .12);
+  }
+  .tech-block { padding-block: clamp(40px, 7vh, 80px); }
+  .block-head { margin-bottom: 28px; display: grid; gap: 14px; }
+  .block-head .h2 { text-shadow: 0 2px 24px rgb(40 10 70 / .3); }
+
+  .now-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .now-card { padding: 26px 26px 28px; display: flex; flex-direction: column; gap: 4px; }
+  .now-when { color: rgb(255 255 255 / .66); font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 14px; }
+  .now-parent { color: rgb(255 255 255 / .66); font-size: .9rem; }
+  .now-role { margin-top: 14px; font-family: var(--f-serif); font-style: italic; font-size: 1.35rem; }
+  .now-blurb { color: rgb(255 255 255 / .85); font-size: .95rem; line-height: 1.55; }
+  .now-link { margin-top: 14px; color: #fff; text-decoration: none; font-size: .74rem; letter-spacing: .1em; }
+  .now-link:hover { text-decoration: underline; }
+  .interests { margin-top: 26px; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .interests-k { font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; color: rgb(255 255 255 / .7); }
+  .tags--light li { border-color: rgb(255 255 255 / .32); color: rgb(255 255 255 / .9); background: rgb(255 255 255 / .06); }
+
+  .cap-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .cap { padding: 26px; display: flex; flex-direction: column; gap: 12px; }
+  .cap-no { color: rgb(255 255 255 / .55); font-size: .74rem; }
+  .cap-copy { color: rgb(255 255 255 / .86); font-size: .95rem; line-height: 1.6; flex: 1; }
+
+  .timeline { list-style: none; padding: 8px 28px; }
+  .tl {
+    display: grid; grid-template-columns: 150px minmax(0, 1fr) minmax(0, 1.25fr); gap: 24px;
+    padding: 22px 0; border-bottom: 1px solid rgb(255 255 255 / .14);
+  }
+  .tl:last-child { border-bottom: 0; }
+  .tl-when { font-size: .74rem; color: rgb(255 255 255 / .7); padding-top: 3px; }
+  .tl-org { font-weight: 600; letter-spacing: -0.01em; }
+  .tl-role { color: rgb(255 255 255 / .85); font-family: var(--f-serif); font-style: italic; font-size: 1.12rem; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .tl-tag { font-style: normal; font-family: var(--f-mono); font-size: .62rem; letter-spacing: .14em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; border: 1px solid rgb(255 255 255 / .3); color: rgb(255 255 255 / .75); }
+  .tl-ctx { margin-top: 6px; color: rgb(255 255 255 / .6); font-size: .7rem; line-height: 1.5; }
+  .tl-points { list-style: none; display: grid; gap: 8px; color: rgb(255 255 255 / .86); font-size: .93rem; line-height: 1.55; }
+  .tl-points li { padding-left: 16px; position: relative; }
+  .tl-points li::before { content: ''; position: absolute; left: 0; top: .7em; width: 6px; height: 1px; background: rgb(255 255 255 / .6); }
+
+  .pubs { list-style: none; display: grid; gap: 12px; }
+  .pub { display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 20px; padding: 22px 26px; }
+  .pub-year { color: rgb(255 255 255 / .65); font-size: .8rem; padding-top: 4px; }
+  .pub-title { font-family: var(--f-serif); font-size: clamp(1.2rem, 1.7vw, 1.5rem); line-height: 1.2; }
+  .pub-authors { margin-top: 6px; color: rgb(255 255 255 / .86); font-size: .92rem; }
+  .pub-venue { margin-top: 4px; color: rgb(255 255 255 / .6); font-size: .72rem; line-height: 1.5; }
+
+  .triple { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: start; }
+  .tri { padding: 26px; display: grid; gap: 14px; }
+  .tri-k { font-size: .66rem; letter-spacing: .16em; text-transform: uppercase; color: rgb(255 255 255 / .6); margin-top: 6px; }
+  .tri-small { font-size: .88rem; line-height: 1.6; color: rgb(255 255 255 / .84); }
+  .edu, .honors { list-style: none; display: grid; gap: 14px; }
+  .edu li { display: grid; gap: 2px; }
+  .edu .mono { font-size: .7rem; color: rgb(255 255 255 / .6); }
+  .edu em { color: rgb(255 255 255 / .75); font-size: .9rem; }
+  .honors li { display: grid; gap: 2px; }
+  .honors span { font-size: .84rem; color: rgb(255 255 255 / .7); }
+  .tool-row { display: grid; gap: 8px; }
+
+  .tech-cta { padding-top: clamp(60px, 10vh, 120px); text-align: center; }
+  .cta-line { font-family: var(--f-serif); font-size: clamp(2rem, 4vw, 3.4rem); text-shadow: 0 2px 24px rgb(120 30 10 / .3); }
+  .cta-row { margin-top: 26px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .tech .btn--ghost { color: #fff; border-color: rgb(255 255 255 / .45); background: rgb(255 255 255 / .1); }
+
+  @media (max-width: 1000px) {
+    .cap-grid, .now-grid, .triple { grid-template-columns: 1fr 1fr; }
+    .facts { grid-template-columns: 1fr 1fr; row-gap: 14px; }
+    .tl { grid-template-columns: 120px 1fr; }
+    .tl-points { grid-column: 2; }
+  }
+  @media (max-width: 680px) {
+    .cap-grid, .now-grid, .triple { grid-template-columns: 1fr; }
+    .tl { grid-template-columns: 1fr; gap: 10px; }
+    .tl-points { grid-column: auto; }
+    .timeline { padding: 4px 20px; }
+    .pub { grid-template-columns: 1fr; gap: 6px; }
+  }
+</style>
+
+<script>
+  const sec = document.querySelector<HTMLElement>('[data-tech]')!;
+  const path = sec.querySelector<SVGPathElement>('.trajectory')!;
+  const plumes = Array.from(sec.querySelectorAll<SVGPathElement>('.plume'));
+  const rocket = sec.querySelector<SVGGElement>('.rocket')!;
+  const cloud = sec.querySelector<SVGEllipseElement>('.ground-cloud')!;
+  const L = path.getTotalLength();
+  const ease = (x: number) => 1 - Math.pow(1 - x, 2.2);
+  let raf = 0;
+
+  const paint = () => {
+    raf = 0;
+    const rect = sec.getBoundingClientRect();
+    const vh = window.innerHeight;
+    sec.style.setProperty('--feather', `${Math.max(0, Math.min(vh * 0.3, rect.top + vh * 0.3))}px`);
+    const p = Math.min(1, Math.max(0, -rect.top / Math.max(1, rect.height - vh)));
+    const k = ease(Math.min(1, Math.max(0, (p - 0.03) / 0.9)));
+    const s = k * L;
+    const pt = path.getPointAtLength(Math.max(0.01, s));
+    const ahead = path.getPointAtLength(Math.min(L, s + 2));
+    const ang = (Math.atan2(ahead.y - pt.y, ahead.x - pt.x) * 180) / Math.PI + 90;
+    const scale = 1 - k * 0.45; // recedes as it climbs
+    rocket.setAttribute('transform', `translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)}) rotate(${ang.toFixed(2)}) scale(${scale.toFixed(3)})`);
+    rocket.style.opacity = p > 0.005 ? '1' : '0';
+    for (const pl of plumes) pl.style.strokeDasharray = `${s.toFixed(1)} 99999`;
+    cloud.style.transform = `scale(${Math.min(1, k * 6).toFixed(3)})`;
+    cloud.style.opacity = String(Math.max(0.25, 0.95 - k * 0.7));
+  };
+  const onScroll = () => (raf ||= requestAnimationFrame(paint));
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  paint();
+</script>

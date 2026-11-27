@@ -1,0 +1,257 @@
+---
+/** Edit this list to change the hero reel. Files live in /public/media/video/<name>.{webm,mp4,jpg}. */
+const clips = ['fx-loop-1', 'fx-loop-2', 'fx-loop-3'];
+const base = '/media/video/';
+---
+
+<section
+  class="hero grain"
+  data-fx-hero
+  data-clips={JSON.stringify(clips)}
+  data-base={base}
+  aria-label="Fxcheux — virtual photography"
+>
+  <div class="media" aria-hidden="true">
+    <img class="poster" src={`${base}${clips[0]}.jpg`} alt="" width="1280" height="720" fetchpriority="high" decoding="async" />
+    <video muted playsinline preload="auto" tabindex="-1"></video>
+    <video muted playsinline preload="auto" tabindex="-1"></video>
+  </div>
+
+  <div class="wash" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="bar bar--top" aria-hidden="true"></div>
+  <div class="bar bar--bottom" aria-hidden="true"></div>
+  <div class="streak" aria-hidden="true"></div>
+
+  <div class="shell copy">
+    <p class="eyebrow rise" style="--i:0"><span class="num">04</span> Art <span class="jp">写真</span></p>
+    <h1 class="display title rise" style="--i:1">Fxcheux</h1>
+    <p class="sub rise" style="--i:2">Virtual photography — composed in-engine, graded by hand in Adobe Lightroom.</p>
+    <div class="foot rise" style="--i:3">
+      <div class="plate" role="img" aria-label="License plate reading FXCHEUX">
+        <span class="strip" aria-hidden="true"><i></i></span>
+        <span class="chars" aria-hidden="true">FXCHEUX</span>
+      </div>
+      <a class="cue" href="#gallery">
+        <span class="cue-line" aria-hidden="true"></span>
+        <span class="mono">Scroll</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    --bar: 9vh;
+    position: relative;
+    height: 100svh;
+    min-height: 560px;
+    overflow: hidden;
+    background: #050506;
+    isolation: isolate;
+    display: flex;
+    align-items: flex-end;
+  }
+  .media, .media > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .media > img, .media > video { object-fit: cover; }
+  .media video { opacity: 0; z-index: 1; transition: opacity 0s linear 1.2s; }
+  .media video.is-active { opacity: 1; z-index: 2; transition: opacity 1.2s ease; }
+  .media video:not([data-clip]) { display: none; }
+
+  .wash {
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(115deg, rgb(42 138 145 / 0.42) 0%, rgb(5 5 6 / 0) 46%, rgb(255 154 60 / 0.3) 100%),
+      linear-gradient(to top, rgb(5 5 6 / 0.88) 0%, rgb(5 5 6 / 0.35) 38%, rgb(5 5 6 / 0) 62%);
+    mix-blend-mode: normal;
+  }
+  .vignette {
+    position: absolute; inset: 0;
+    background: radial-gradient(120% 90% at 50% 45%, transparent 45%, rgb(0 0 0 / 0.62) 100%);
+  }
+
+  .bar {
+    position: absolute; left: 0; right: 0; height: var(--bar);
+    background: #000; z-index: 4;
+    transition: transform 1.6s var(--ease-io) 0.2s;
+  }
+  .bar--top { top: 0; transform: translateY(-100%); }
+  .bar--bottom { bottom: 0; transform: translateY(100%); }
+  :global(.js) .hero.is-ready .bar { transform: none; }
+  :global(.no-js) .bar--top { transform: none; }
+  :global(.no-js) .bar--bottom { transform: none; }
+
+  .streak {
+    position: absolute; left: 0; right: 0; z-index: 3;
+    bottom: calc(var(--bar) + 1px);
+    height: 1px;
+    background: linear-gradient(90deg, transparent 0%, rgb(255 42 58 / 0.0) 8%, rgb(255 42 58 / 0.95) 50%, rgb(255 154 60 / 0.0) 92%, transparent 100%);
+    box-shadow: 0 0 14px 1px rgb(255 42 58 / 0.55), 0 -2px 36px 4px rgb(255 42 58 / 0.22);
+    transform: scaleX(0); transform-origin: 0 50%;
+    transition: transform 2.2s var(--ease-out) 0.9s;
+  }
+  :global(.js) .hero.is-ready .streak { transform: scaleX(1); }
+  :global(.no-js) .streak { transform: none; }
+
+  .copy {
+    position: relative; z-index: 5;
+    padding-bottom: calc(var(--bar) + clamp(28px, 6vh, 64px));
+    display: flex; flex-direction: column; align-items: flex-start;
+  }
+  .eyebrow { color: rgb(243 240 234 / 0.8); }
+  .title { margin-top: clamp(14px, 2.4vh, 26px); font-size: clamp(4.2rem, 15vw, 13.5rem); line-height: 0.86; }
+  .sub {
+    margin-top: clamp(16px, 2.6vh, 28px);
+    max-width: 34ch; color: var(--ink-2);
+    font-size: clamp(1rem, 1.35vw, 1.2rem); line-height: 1.5; letter-spacing: -0.005em;
+  }
+  .foot {
+    margin-top: clamp(22px, 3.6vh, 40px);
+    width: 100%;
+    display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  }
+
+  /* EU-style plate */
+  .plate {
+    display: inline-flex; align-items: stretch;
+    height: 34px; border-radius: 5px; overflow: hidden;
+    background: #f4b63c;
+    box-shadow: 0 0 0 1.5px #111 inset, 0 6px 22px rgb(0 0 0 / 0.45), 0 0 24px rgb(255 154 60 / 0.18);
+  }
+  .strip {
+    width: 13px; background: #1a3fa0; display: grid; place-items: center; flex: none;
+  }
+  .strip i {
+    width: 7px; height: 7px; border-radius: 50%;
+    border: 1.5px dotted #ffd84a;
+  }
+  .chars {
+    display: grid; place-items: center; padding: 0 12px 0 10px;
+    font-family: var(--f-mono); font-weight: 700; font-size: 0.98rem;
+    letter-spacing: 0.14em; color: #0a0a0a; font-stretch: condensed;
+    transform: scaleX(0.94); transform-origin: left center;
+  }
+
+  .cue { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink-2); }
+  .cue .mono { font-size: 0.7rem; letter-spacing: 0.22em; text-transform: uppercase; }
+  .cue-line {
+    position: relative; width: 1px; height: 44px; overflow: hidden; background: var(--line-2);
+  }
+  .cue-line::after {
+    content: ''; position: absolute; left: 0; top: 0; width: 1px; height: 100%;
+    background: var(--fx-amber, #ff9a3c);
+    transform: translateY(-100%); animation: cue 2.2s var(--ease-io) infinite;
+  }
+  @keyframes cue { 0% { transform: translateY(-100%); } 60%, 100% { transform: translateY(100%); } }
+
+  .rise { opacity: 0; transform: translateY(18px); transition: opacity 1.1s var(--ease-out), transform 1.1s var(--ease-out); transition-delay: calc(0.5s + var(--i) * 0.12s); }
+  :global(.js) .hero.is-ready .rise { opacity: 1; transform: none; }
+  :global(.no-js) .rise { opacity: 1; transform: none; }
+
+  @media (max-width: 700px) {
+    .hero { --bar: 6vh; }
+    .cue .mono { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rise { opacity: 1; transform: none; }
+    .streak { transform: none; }
+    .bar--top, .bar--bottom { transform: none; }
+  }
+</style>
+
+<script>
+  import { reducedMotion } from '../../scripts/smooth';
+
+  const hero = document.querySelector<HTMLElement>('[data-fx-hero]');
+  if (hero) {
+    requestAnimationFrame(() => requestAnimationFrame(() => hero.classList.add('is-ready')));
+    if (!reducedMotion()) initReel(hero);
+  }
+
+  function initReel(hero: HTMLElement) {
+    const clips: string[] = JSON.parse(hero.dataset.clips ?? '[]');
+    const base = hero.dataset.base ?? '';
+    const vids = Array.from(hero.querySelectorAll<HTMLVideoElement>('.media video'));
+    if (!clips.length || vids.length < 2) return;
+
+    const FADE = 1.2;
+    let active = 0;
+    let clipIdx = 0;
+    let onScreen = true;
+    let switching = false;
+
+    const load = (v: HTMLVideoElement, i: number) => {
+      v.dataset.clip = String(i);
+      v.muted = true;
+      v.loop = clips.length === 1;
+      v.poster = `${base}${clips[i]}.jpg`;
+      v.replaceChildren();
+      for (const [ext, type] of [['webm', 'video/webm'], ['mp4', 'video/mp4']] as const) {
+        const s = document.createElement('source');
+        s.src = `${base}${clips[i]}.${ext}`;
+        s.type = type;
+        v.appendChild(s);
+      }
+      v.load();
+    };
+
+    const play = (v: HTMLVideoElement) => v.play().catch(() => {});
+    const playing = () => onScreen && !document.hidden;
+
+    const preloadNext = () => {
+      if (clips.length < 2) return;
+      const other = vids[1 - active];
+      const want = (clipIdx + 1) % clips.length;
+      if (other.dataset.clip !== String(want)) load(other, want);
+    };
+
+    const swap = () => {
+      if (switching || clips.length < 2) return;
+      const next = vids[1 - active];
+      if (next.dataset.clip !== String((clipIdx + 1) % clips.length) || next.readyState < 3) return;
+      switching = true;
+      const prev = vids[active];
+      next.currentTime = 0;
+      play(next);
+      next.classList.add('is-active');
+      prev.classList.remove('is-active');
+      active = 1 - active;
+      clipIdx = (clipIdx + 1) % clips.length;
+      window.setTimeout(() => {
+        prev.pause();
+        switching = false;
+        preloadNext();
+      }, FADE * 1000 + 100);
+    };
+
+    const check = () => {
+      const v = vids[active];
+      if (!v.duration || switching) return;
+      if (v.duration - v.currentTime <= FADE) swap();
+    };
+
+    vids.forEach((v) => {
+      v.addEventListener('timeupdate', () => v === vids[active] && check());
+      v.addEventListener('ended', () => v === vids[active] && swap());
+    });
+
+    // First clip.
+    const first = vids[0];
+    load(first, 0);
+    first.addEventListener('playing', () => {
+      first.classList.add('is-active');
+      window.setTimeout(preloadNext, 1500);
+    }, { once: true });
+    if (playing()) play(first);
+
+    const sync = () => {
+      const v = vids[active];
+      if (playing()) { if (v.paused && !v.ended) play(v); } else v.pause();
+    };
+    new IntersectionObserver((entries) => {
+      onScreen = entries[entries.length - 1].isIntersecting;
+      sync();
+    }, { threshold: 0 }).observe(hero);
+    document.addEventListener('visibilitychange', sync);
+  }
+</script>
