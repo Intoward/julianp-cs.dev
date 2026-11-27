@@ -1,0 +1,213 @@
+---
+// Cinematic scroll intro: black hole → reality tear → wormhole → bedroom.
+const lines = [
+  { from: 0.0, to: 0.11, kind: 'title' },
+  { from: 0.13, to: 0.23, text: 'Past the <em>event horizon,</em>' },
+  { from: 0.39, to: 0.49, text: 'through a tear in <em>everything</em> —' },
+  { from: 0.53, to: 0.63, text: 'chess, rockets, Florida citrus,<br/>and a few too many <em>nuggets</em> —' },
+  { from: 0.8, to: 0.92, text: 'back to where <em>the work</em> happens.' },
+];
+---
+
+<section class="hero" id="top" aria-label="Introduction" data-hero>
+  <div class="hero-sticky">
+    <canvas class="hero-canvas" aria-hidden="true"></canvas>
+    <div class="hero-static" aria-hidden="true"></div>
+    <div class="hero-shade" aria-hidden="true"></div>
+
+    <div class="hero-copy">
+      {lines.map((l, i) =>
+        l.kind === 'title' ? (
+          <div class="hero-line hero-title" data-from={l.from} data-to={l.to} data-i={i}>
+            <p class="hero-kicker mono">julianp-cs.dev — Orlando, Florida</p>
+            <h1 class="display">Julian <em>P.</em></h1>
+            <p class="hero-sub">Computer vision &amp; robotics researcher.<br />Founder of Auriel Systems.</p>
+          </div>
+        ) : (
+          <p class="hero-line h2" data-from={l.from} data-to={l.to} data-i={i} set:html={l.text} />
+        ),
+      )}
+    </div>
+
+    <div class="hero-hud mono" aria-hidden="true">
+      <span class="hud-idx">01 / 06</span>
+      <span class="hud-label">Event horizon</span>
+      <span class="hud-bar"><span></span></span>
+    </div>
+
+    <div class="hero-scrollhint mono" aria-hidden="true">Scroll to fall in</div>
+    <a class="hero-skip mono" href="#capabilities">Skip intro <span aria-hidden="true">↓</span></a>
+  </div>
+</section>
+
+<style>
+  .hero { position: relative; height: 900vh; background: #000; }
+  .hero-sticky { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; }
+  .hero-canvas, .hero-static, .hero-shade { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hero-canvas { opacity: 0; transition: opacity 1.2s ease; }
+  .hero.is-live .hero-canvas { opacity: 1; }
+  .hero-static {
+    background:
+      radial-gradient(closest-side at 50% 52%, #000 0 34%, transparent 35%),
+      radial-gradient(ellipse 60% 9% at 50% 54%, rgb(255 210 150 / .95), rgb(255 140 60 / .45) 45%, transparent 70%),
+      radial-gradient(circle at 50% 52%, rgb(255 190 120 / .55) 0 36%, transparent 48%),
+      #000;
+    transition: opacity 1.2s ease;
+  }
+  .hero.is-live .hero-static { opacity: 0; }
+  .hero-shade {
+    pointer-events: none;
+    background: radial-gradient(ellipse at 50% 50%, transparent 40%, rgb(0 0 0 / .45) 100%);
+  }
+
+  .hero-copy { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; padding: 0 var(--gutter); }
+  .hero-line {
+    grid-area: 1 / 1;
+    text-align: center;
+    opacity: 0;
+    will-change: opacity, transform, filter;
+    text-shadow: 0 2px 30px rgb(0 0 0 / .6);
+  }
+  .hero-title { opacity: 1; }
+  .hero-kicker { color: var(--ink-2); letter-spacing: .2em; text-transform: uppercase; font-size: .72rem; margin-bottom: 18px; }
+  .hero-title .display em { color: var(--accent); }
+  .hero-sub { margin-top: 22px; color: var(--ink-2); font-size: clamp(1rem, 1.4vw, 1.2rem); line-height: 1.5; }
+  .hero-line.h2 { max-width: 24ch; text-wrap: balance; text-shadow: 0 0 40px rgb(0 0 0 / .55), 0 2px 14px rgb(0 0 0 / .5); }
+
+  .hero-hud {
+    position: absolute; left: var(--gutter); bottom: 34px;
+    display: grid; grid-template-columns: auto auto; column-gap: 14px; row-gap: 10px; align-items: center;
+    color: var(--ink-2); font-size: .7rem; letter-spacing: .16em; text-transform: uppercase;
+  }
+  .hud-idx { color: var(--ink); }
+  .hud-bar { grid-column: 1 / -1; width: 180px; height: 1px; background: rgb(255 255 255 / .16); overflow: hidden; }
+  .hud-bar span { display: block; height: 100%; width: 100%; background: var(--accent); transform-origin: 0 50%; transform: scaleX(0); }
+
+  .hero-scrollhint {
+    position: absolute; left: 50%; bottom: 34px; transform: translateX(-50%);
+    font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-2);
+    animation: hint 2.4s ease-in-out infinite;
+    transition: opacity .6s ease;
+  }
+  .hero.scrolled .hero-scrollhint { opacity: 0; animation: none; }
+  @keyframes hint { 0%, 100% { transform: translate(-50%, 0); opacity: .7; } 50% { transform: translate(-50%, 7px); opacity: .25; } }
+
+  .hero-skip {
+    position: absolute; right: var(--gutter); bottom: 26px;
+    padding: 10px 16px; border-radius: 999px; text-decoration: none;
+    font-size: .72rem; letter-spacing: .14em; text-transform: uppercase;
+    background: rgb(255 255 255 / .06); border: 1px solid rgb(255 255 255 / .18);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    transition: background .25s ease, opacity .5s ease;
+  }
+  .hero-skip:hover { background: rgb(255 255 255 / .14); }
+  .hero.done .hero-skip, .hero.done .hero-hud { opacity: 0; pointer-events: none; }
+  .hero-hud { transition: opacity .5s ease; }
+
+  /* static fallback (reduced motion / no WebGL): a single composed screen */
+  .hero.is-static { height: 100vh; height: 100lvh; }
+  .hero.is-static .hero-line:not(.hero-title), .hero.is-static .hero-hud, .hero.is-static .hero-scrollhint { display: none; }
+
+  @media (max-width: 720px) {
+    .hero-hud { bottom: 84px; }
+    .hud-bar { width: 120px; }
+    .hero-scrollhint { display: none; }
+  }
+</style>
+
+<script>
+  import { reducedMotion, getLenis } from '../../scripts/smooth';
+  import { webglAvailable } from '../../scenes/lib/tier';
+
+  const hero = document.querySelector<HTMLElement>('[data-hero]')!;
+  const canvas = hero.querySelector<HTMLCanvasElement>('.hero-canvas')!;
+  const lines = Array.from(hero.querySelectorAll<HTMLElement>('.hero-line'));
+  const hudIdx = hero.querySelector<HTMLElement>('.hud-idx')!;
+  const hudLabel = hero.querySelector<HTMLElement>('.hud-label')!;
+  const hudBar = hero.querySelector<HTMLElement>('.hud-bar span')!;
+  const skip = hero.querySelector<HTMLAnchorElement>('.hero-skip')!;
+
+  const progress = () => {
+    const r = hero.getBoundingClientRect();
+    const total = hero.offsetHeight - window.innerHeight;
+    return Math.min(1, Math.max(0, -r.top / Math.max(1, total)));
+  };
+
+  const isStatic = reducedMotion() || !webglAvailable();
+  if (isStatic) {
+    hero.classList.add('is-static');
+    window.dispatchEvent(new CustomEvent('hero:nav', { detail: true }));
+  } else {
+    let engine: import('../../scenes/hero/engine').HeroEngine | null = null;
+    let phases: { at: number; label: string }[] = [];
+    let navShown = false;
+
+    const paintCopy = (p: number) => {
+      for (const el of lines) {
+        const a = Number(el.dataset.from);
+        const b = Number(el.dataset.to);
+        const span = b - a;
+        const fade = Math.min(0.03, span * 0.3);
+        let o = 0;
+        if (el.dataset.i === '0') o = p < b - fade ? 1 : Math.max(0, (b - p) / fade);
+        else if (p > a && p < b) o = Math.min(1, (p - a) / fade, (b - p) / fade);
+        const y = (1 - o) * (p < (a + b) / 2 ? 24 : -24);
+        el.style.opacity = String(o);
+        el.style.transform = `translateY(${y}px)`;
+        el.style.filter = o < 1 ? `blur(${(1 - o) * 8}px)` : 'none';
+      }
+      hudBar.style.transform = `scaleX(${p})`;
+      if (phases.length) {
+        let idx = 0;
+        phases.forEach((ph, i) => p >= ph.at && (idx = i));
+        hudIdx.textContent = `${String(idx + 1).padStart(2, '0')} / ${String(phases.length).padStart(2, '0')}`;
+        hudLabel.textContent = phases[idx].label;
+      }
+      hero.classList.toggle('scrolled', p > 0.01);
+      hero.classList.toggle('done', p > 0.97);
+      const show = p > 0.97;
+      if (show !== navShown) {
+        navShown = show;
+        window.dispatchEvent(new CustomEvent('hero:nav', { detail: show }));
+      }
+    };
+
+    const onScroll = () => {
+      const p = progress();
+      engine?.setProgress(p);
+      paintCopy(p);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    // boot the WebGL engine lazily (its chunk is code-split)
+    import('../../scenes/hero/engine').then(async ({ HeroEngine, PHASES }) => {
+      phases = PHASES;
+      engine = new HeroEngine(canvas);
+      engine.onFirstFrame = () => hero.classList.add('is-live');
+      if (import.meta.env.DEV) (window as unknown as { __hero: unknown }).__hero = engine;
+      await engine.init();
+      engine.jump(progress());
+      engine.start();
+      onScroll();
+      // pause rendering when the hero is fully off-screen
+      new IntersectionObserver(([e]) => engine?.setVisible(e.isIntersecting), { rootMargin: '100px' }).observe(hero);
+    }).catch((err) => {
+      console.error('[hero] WebGL init failed — showing static fallback', err);
+      hero.classList.add('is-static');
+      window.dispatchEvent(new CustomEvent('hero:nav', { detail: true }));
+    });
+
+    // the skip link lands just past the pinned intro
+    skip.addEventListener('click', (e) => {
+      const target = document.getElementById('capabilities');
+      if (!target) return;
+      e.preventDefault();
+      e.stopPropagation();
+      engine?.jump(1);
+      const lenis = getLenis();
+      if (lenis) lenis.scrollTo(target, { offset: -40, immediate: true, force: true });
+      else window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - 40, behavior: 'instant' as ScrollBehavior });
+    });
+  }
+</script>

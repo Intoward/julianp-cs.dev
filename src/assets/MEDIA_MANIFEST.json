@@ -1,0 +1,388 @@
+{
+  "project_root": "julianp-cs.dev",
+  "generated_by": "media prep subagent",
+  "notes": [
+    "All outputs are re-encoded or converted with ffmpeg/sips; EXIF, GPS, XMP and IPTC metadata removed.",
+    "Source paths are relative to the Portfolio source root (read-only inputs)."
+  ],
+  "files": [
+    {
+      "path": "src/assets/art/portrait/p01.jpg",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 392262,
+      "source": "Kunst/Fxcheux/Fahren/1d713aa4-1b13-43ed-8bd8-d31c3558ade6.JPG (portrait, re-encoded q2, long edge <=2560, metadata stripped)"
+    },
+    {
+      "path": "src/assets/art/portrait/p02.jpg",
+      "width": 1441,
+      "height": 2560,
+      "bytes": 686574,
+      "source": "Kunst/Fxcheux/Fahren/d443c4a1-6088-4418-b4ee-6782967f3899.JPG (portrait, re-encoded q2, long edge <=2560, metadata stripped)"
+    },
+    {
+      "path": "src/assets/art/portrait/p03.jpg",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 138478,
+      "source": "Kunst/Fxcheux/Fahren/fe692b1e-bf52-4617-9e88-59863c482d74.JPG (portrait, re-encoded q2, long edge <=2560, metadata stripped)"
+    },
+    {
+      "path": "src/assets/art/portrait/p04.jpg",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 110527,
+      "source": "Kunst/Fxcheux/Fahren/93dbcab4-2e8f-41ae-a4d8-35d31f9e19dc.JPG (portrait, re-encoded q2, long edge <=2560, metadata stripped)"
+    },
+    {
+      "path": "src/assets/art/portrait/p05.jpg",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 318115,
+      "source": "Kunst/Fxcheux/Fahren/18ef1a02-874d-407c-9891-188476632e19.JPG (portrait, re-encoded q2, long edge <=2560, metadata stripped)"
+    },
+    {
+      "path": "src/assets/art/portrait/p06.jpg",
+      "width": 1441,
+      "height": 2560,
+      "bytes": 329394,
+      "source": "Kunst/Fxcheux/Fahren/9b823b8c-ca83-45e0-8e31-ee734036f286.JPG (portrait, re-encoded q2, long edge <=2560, metadata stripped)"
+    },
+    {
+      "path": "src/assets/art/portrait/p07.jpg",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 348137,
+      "source": "Kunst/Fxcheux/Fahren/00b12114-caa2-4a06-985d-8d2ab1f4c1d6.JPG (portrait, re-encoded q2, long edge <=2560, metadata stripped)"
+    },
+    {
+      "path": "src/assets/art/portrait/p08.jpg",
+      "width": 1441,
+      "height": 2560,
+      "bytes": 331351,
+      "source": "Kunst/Fxcheux/Fahren/8de3d11f-03f4-4008-a1b8-730a60cab8e0.JPG (portrait, re-encoded q2, long edge <=2560, metadata stripped)"
+    },
+    {
+      "path": "src/assets/art/portrait/p09.jpg",
+      "width": 1441,
+      "height": 2560,
+      "bytes": 215921,
+      "source": "Kunst/Fxcheux/Lightroom/f912ca47-a68a-457c-bddb-99e1485a8218.JPG (portrait, re-encoded q2, long edge <=2560, metadata stripped)"
+    },
+    {
+      "path": "src/assets/art/portrait/p10.jpg",
+      "width": 1441,
+      "height": 2560,
+      "bytes": 818141,
+      "source": "Kunst/Fxcheux/Lightroom/f0cfe449-2878-4548-9816-f530ba18898f.JPG (portrait, re-encoded q2, long edge <=2560, metadata stripped)"
+    },
+    {
+      "path": "src/assets/art/portrait/p11.jpg",
+      "width": 1441,
+      "height": 2560,
+      "bytes": 90863,
+      "source": "Kunst/Fxcheux/Lightroom/ec065c09-7871-489e-b6f0-ebd4f265a22a.JPG (portrait, re-encoded q2, long edge <=2560, metadata stripped)"
+    },
+    {
+      "path": "src/assets/art/portrait/p12.jpg",
+      "width": 1080,
+      "height": 1919,
+      "bytes": 127980,
+      "source": "Kunst/Fxcheux/Lightroom/e92b8153-39e9-43e2-99c2-94400a0dffa2 2.JPG (portrait, re-encoded q2, long edge <=2560, metadata stripped)"
+    },
+    {
+      "path": "src/assets/art/portrait/p13.jpg",
+      "width": 1441,
+      "height": 2560,
+      "bytes": 543243,
+      "source": "Kunst/Fxcheux/Lightroom/cc190879-5d42-4bc8-a72e-a04937f9c4ae.JPG (portrait, re-encoded q2, long edge <=2560, metadata stripped)"
+    },
+    {
+      "path": "src/assets/art/portrait/p14.jpg",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 164988,
+      "source": "Kunst/Fxcheux/Lightroom/ca474736-8c6d-4f69-b5ec-655a09695f9a.JPG (portrait, re-encoded q2, long edge <=2560, metadata stripped)"
+    },
+    {
+      "path": "src/assets/art/portrait/p15.jpg",
+      "width": 1080,
+      "height": 1920,
+      "bytes": 155307,
+      "source": "Kunst/Fxcheux/Lightroom/ae017b51-be8e-4420-8027-c590dca4bd2c.JPG (portrait, re-encoded q2, long edge <=2560, metadata stripped)"
+    },
+    {
+      "path": "src/assets/art/portrait/p16.jpg",
+      "width": 1080,
+      "height": 1919,
+      "bytes": 102983,
+      "source": "Kunst/Fxcheux/Lightroom/42989f3b-a9c2-4508-8d0c-5196ee642d1b.JPG (portrait, re-encoded q2, long edge <=2560, metadata stripped)"
+    },
+    {
+      "path": "src/assets/art/portrait/p17.jpg",
+      "width": 1441,
+      "height": 2560,
+      "bytes": 519432,
+      "source": "Kunst/Fxcheux/Lightroom/0c5fc49c-1b44-45f0-98c0-ff85e35bd490.JPG (portrait, re-encoded q2, long edge <=2560, metadata stripped)"
+    },
+    {
+      "path": "src/assets/art/landscape/l01.jpg",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 158785,
+      "source": "Kunst/Fxcheux/Fahren/0c284d17-8875-48b2-a6a1-2115afdd3db2.JPG (landscape, re-encoded q2, long edge <=2560, metadata stripped)"
+    },
+    {
+      "path": "src/assets/art/landscape/l02.jpg",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 726944,
+      "source": "Kunst/Fxcheux/Lightroom/eaea9d78-47d5-4d23-abb8-5221b62542ce.JPG (landscape, re-encoded q2, long edge <=2560, metadata stripped)"
+    },
+    {
+      "path": "src/assets/art/landscape/l03.jpg",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 194703,
+      "source": "Kunst/Fxcheux/Lightroom/f7ed2997-e9c3-49a0-9b22-90d84538a18c.JPG (landscape, re-encoded q2, long edge <=2560, metadata stripped)"
+    },
+    {
+      "path": "src/assets/art/landscape/l04.jpg",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 119754,
+      "source": "Kunst/Fxcheux/Lightroom/f4546f7a-9218-4ee8-95a7-4230f93972b9.JPG (landscape, re-encoded q2, long edge <=2560, metadata stripped)"
+    },
+    {
+      "path": "src/assets/art/landscape/l05.jpg",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 160016,
+      "source": "Kunst/Fxcheux/Lightroom/f924fc30-d216-4b03-8870-a42ef54e077f.JPG (landscape, re-encoded q2, long edge <=2560, metadata stripped)"
+    },
+    {
+      "path": "src/assets/art/landscape/l06.jpg",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 160447,
+      "source": "Kunst/Fxcheux/Lightroom/aaacc648-fd5e-4717-bf11-cea8a8dd92b4.JPG (landscape, re-encoded q2, long edge <=2560, metadata stripped)"
+    },
+    {
+      "path": "src/assets/art/landscape/l07.jpg",
+      "width": 1920,
+      "height": 1080,
+      "bytes": 133118,
+      "source": "Kunst/Fxcheux/Lightroom/86e44266-3dd6-4b5d-a7cf-0a6fd52eec13.JPG (landscape, re-encoded q2, long edge <=2560, metadata stripped)"
+    },
+    {
+      "path": "public/media/video/fx-loop-1.mp4",
+      "width": 1280,
+      "height": 720,
+      "bytes": 439624,
+      "source": "Kunst/Fxcheux/AC7AAC89-668F-4B6C-9F81-F10694FD7F5F.MOV 34.0-42.0 s: dark garage, black BMW E30, headlight and red taillight glow, no cuts (H.264 crf26, 1280x720, 30fps, no audio, 0.5s fades)"
+    },
+    {
+      "path": "public/media/video/fx-loop-1.webm",
+      "width": 1280,
+      "height": 720,
+      "bytes": 264875,
+      "source": "Kunst/Fxcheux/AC7AAC89-668F-4B6C-9F81-F10694FD7F5F.MOV 34.0-42.0 s: dark garage, black BMW E30, headlight and red taillight glow, no cuts (AV1 crf38, 1280x720, 30fps, no audio, 0.5s fades)"
+    },
+    {
+      "path": "public/media/video/fx-loop-1.jpg",
+      "width": 1280,
+      "height": 720,
+      "bytes": 31038,
+      "source": "Kunst/Fxcheux/AC7AAC89-668F-4B6C-9F81-F10694FD7F5F.MOV 34.0-42.0 s: dark garage, black BMW E30, headlight and red taillight glow, no cuts (poster: first frame of segment, un-faded)"
+    },
+    {
+      "path": "public/media/video/fx-loop-2.mp4",
+      "width": 1280,
+      "height": 720,
+      "bytes": 2805697,
+      "source": "Kunst/Fxcheux/FinalVideo_1628342332.942546.MOV 85.7-93.7 s: red S13 drifting through city streets, daylight, no cuts (H.264 crf26, 1280x720, 30fps, no audio, 0.5s fades)"
+    },
+    {
+      "path": "public/media/video/fx-loop-2.webm",
+      "width": 1280,
+      "height": 720,
+      "bytes": 1851909,
+      "source": "Kunst/Fxcheux/FinalVideo_1628342332.942546.MOV 85.7-93.7 s: red S13 drifting through city streets, daylight, no cuts (AV1 crf38, 1280x720, 30fps, no audio, 0.5s fades)"
+    },
+    {
+      "path": "public/media/video/fx-loop-2.jpg",
+      "width": 1280,
+      "height": 720,
+      "bytes": 73987,
+      "source": "Kunst/Fxcheux/FinalVideo_1628342332.942546.MOV 85.7-93.7 s: red S13 drifting through city streets, daylight, no cuts (poster: first frame of segment, un-faded)"
+    },
+    {
+      "path": "public/media/video/fx-loop-3.mp4",
+      "width": 1280,
+      "height": 720,
+      "bytes": 550283,
+      "source": "Kunst/Fxcheux/ImportVideo_27448.894997.MOV 6.6-14.6 s: BMW E36 in snow, cold low light; NOTE large sponsor decals visible (H.264 crf26, 1280x720, 30fps, no audio, 0.5s fades)"
+    },
+    {
+      "path": "public/media/video/fx-loop-3.webm",
+      "width": 1280,
+      "height": 720,
+      "bytes": 271046,
+      "source": "Kunst/Fxcheux/ImportVideo_27448.894997.MOV 6.6-14.6 s: BMW E36 in snow, cold low light; NOTE large sponsor decals visible (AV1 crf38, 1280x720, 30fps, no audio, 0.5s fades)"
+    },
+    {
+      "path": "public/media/video/fx-loop-3.jpg",
+      "width": 1280,
+      "height": 720,
+      "bytes": 54666,
+      "source": "Kunst/Fxcheux/ImportVideo_27448.894997.MOV 6.6-14.6 s: BMW E36 in snow, cold low light; NOTE large sponsor decals visible (poster: first frame of segment, un-faded)"
+    },
+    {
+      "path": "public/media/video/ur5e-path.mp4",
+      "width": 560,
+      "height": 420,
+      "bytes": 215273,
+      "source": "Arbeit/UCF Projects/EEL4660_Project_Part_1_Video.mp4 full clip (H.264 crf23, native 560x420, no audio, faststart)"
+    },
+    {
+      "path": "public/media/video/ur5e-path.jpg",
+      "width": 560,
+      "height": 420,
+      "bytes": 32706,
+      "source": "Arbeit/UCF Projects/EEL4660_Project_Part_1_Video.mp4 first frame (poster)"
+    },
+    {
+      "path": "src/assets/projects/devcom/reconstruction-1.png",
+      "width": 2918,
+      "height": 825,
+      "bytes": 1542760,
+      "source": "Arbeit/DEVCOM ARL/qualitative_sample_1.png (copied, metadata stripped)"
+    },
+    {
+      "path": "src/assets/projects/devcom/reconstruction-2.png",
+      "width": 2918,
+      "height": 825,
+      "bytes": 2059487,
+      "source": "Arbeit/DEVCOM ARL/qualitative_sample_2.png (copied, metadata stripped)"
+    },
+    {
+      "path": "src/assets/projects/devcom/belief.png",
+      "width": 768,
+      "height": 820,
+      "bytes": 353535,
+      "source": "Arbeit/DEVCOM ARL/belief.webp (converted to PNG)"
+    },
+    {
+      "path": "src/assets/projects/devcom/fig-pipeline.png",
+      "width": 1765,
+      "height": 1165,
+      "bytes": 292566,
+      "source": "Arbeit/DEVCOM ARL/Demo Board SD2.pdf p1 @2x, cropped: system pipeline diagram"
+    },
+    {
+      "path": "src/assets/projects/devcom/fig-simulation.png",
+      "width": 1625,
+      "height": 317,
+      "bytes": 311441,
+      "source": "Arbeit/DEVCOM ARL/Demo Board SD2.pdf p1 @2x, cropped: path-planning simulation panels"
+    },
+    {
+      "path": "src/assets/projects/devcom/fig-results.png",
+      "width": 1780,
+      "height": 670,
+      "bytes": 217778,
+      "source": "Arbeit/DEVCOM ARL/Demo Board SD2.pdf p1 @2x, cropped: AGV deployment ranking chart and table"
+    },
+    {
+      "path": "src/assets/projects/robotics/fig-ur5e-sphere.png",
+      "width": 530,
+      "height": 445,
+      "bytes": 67415,
+      "source": "Arbeit/UCF Projects/EEL4660_LaTeX_Report.pdf p7 @2x, cropped: UR5e on sphere with traced path (Figure 6)"
+    },
+    {
+      "path": "src/assets/projects/robotics/fig-matlab-gui.png",
+      "width": 1005,
+      "height": 472,
+      "bytes": 110147,
+      "source": "Arbeit/UCF Projects/EEL4660_LaTeX_Report.pdf p11 @2x, cropped: MATLAB circle-drawing GUI (section 9)"
+    },
+    {
+      "path": "src/assets/projects/contacts/ui-contacts.png",
+      "width": 1005,
+      "height": 871,
+      "bytes": 318282,
+      "source": "Arbeit/UCF Projects/COP4331 Project 1.pptx ppt/media/image-9-1.png, cropped to app UI (devtools panel removed)"
+    },
+    {
+      "path": "src/assets/projects/contacts/use-case.png",
+      "width": 781,
+      "height": 824,
+      "bytes": 104070,
+      "source": "Arbeit/UCF Projects/COP4331 Project 1.pptx ppt/media/image-7-1.png: use-case diagram"
+    },
+    {
+      "path": "src/assets/projects/contacts/erd.png",
+      "width": 1301,
+      "height": 568,
+      "bytes": 42698,
+      "source": "Arbeit/UCF Projects/COP4331 Project 1.pptx ppt/media/image-8-1.png: ERD"
+    },
+    {
+      "path": "src/assets/projects/techstars/group.jpg",
+      "width": 2048,
+      "height": 1536,
+      "bytes": 640376,
+      "source": "Arbeit/Other/techstars Startup Weekend.jpeg (2048x1536 source, not upscaled to 2400; Display P3 -> sRGB)"
+    },
+    {
+      "path": "src/assets/about/portrait.jpg",
+      "width": 2000,
+      "height": 1500,
+      "bytes": 851751,
+      "source": "IMG_4236.JPG (4032x3024 -> 2000x1500; orientation checked upright; Display P3 -> sRGB)"
+    },
+    {
+      "path": "src/assets/auriel/logo.jpg",
+      "width": 2000,
+      "height": 2000,
+      "bytes": 76862,
+      "source": "Arbeit/Auriel Systems/Auriel Logo.jpeg"
+    },
+    {
+      "path": "src/assets/auriel/wordmark-gradient.jpg",
+      "width": 2000,
+      "height": 2000,
+      "bytes": 82140,
+      "source": "Arbeit/Auriel Systems/Auriel Systems.jpeg"
+    },
+    {
+      "path": "src/assets/auriel/mark-negative.jpg",
+      "width": 2000,
+      "height": 2000,
+      "bytes": 82153,
+      "source": "Arbeit/Auriel Systems/Auriel Systems Negative.jpeg"
+    },
+    {
+      "path": "src/assets/auriel/florida.jpg",
+      "width": 2000,
+      "height": 2000,
+      "bytes": 81628,
+      "source": "Arbeit/Auriel Systems/Auriel Systems Florida.jpeg"
+    },
+    {
+      "path": "src/assets/auriel/banner.jpg",
+      "width": 1584,
+      "height": 396,
+      "bytes": 50379,
+      "source": "Arbeit/Auriel Systems/Auriel Systems Linkedin Banner.jpg (1584x396, not upscaled)"
+    },
+    {
+      "path": "src/assets/auriel/vortex.png",
+      "width": 800,
+      "height": 800,
+      "bytes": 152506,
+      "source": "Arbeit/Auriel Systems/Vortex.png (800x800, alpha kept)"
+    }
+  ]
+}
