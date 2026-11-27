@@ -1,0 +1,193 @@
+---
+import Base from '../layouts/Base.astro';
+import { Image } from 'astro:assets';
+import portrait from '../assets/about/portrait.jpg';
+
+const focus = [
+  { k: 'Physical AI & agentic systems', p: 'Models that don’t just predict — they plan and act, safely, in the real world.' },
+  { k: 'Robotics', p: 'Manipulation and mobility where perception, planning, and control meet hardware.' },
+  { k: 'Computer vision', p: 'Multimodal perception that stays reliable as conditions and data drift.' },
+  { k: 'Sensor fusion', p: 'Combining visual, spectral, and other signals over time — and representing uncertainty honestly.' },
+  { k: 'Decentralized modular swarms', p: 'Fleets of physical agents that coordinate and adapt with no single point of failure.' },
+];
+const offClock = [
+  { k: 'Car culture', p: 'Composition, light, and speed — captured as virtual photography.', href: '/art' },
+  { k: 'Anime & streetwear', p: 'Founded Intoward, a Japanese-inspired label that licensed with Netflix’s “Bet.”' },
+  { k: 'Music theory', p: 'Structure you can hear.' },
+  { k: 'Cooking', p: 'The most forgiving lab.' },
+  { k: 'Deutsch', p: 'Advanced German speaker.' },
+  { k: 'Chess', p: 'Rooks, mostly.' },
+];
+---
+
+<Base title="About" theme="about" description="About Julian P. — computer vision researcher, founder of Auriel Systems, and incoming M.S. Computer Science student at UCF aiming for a Ph.D. in Physical AI and autonomous systems.">
+  <div class="ab">
+    <div class="ab-sky" aria-hidden="true">
+      <canvas class="ab-stars"></canvas>
+      <svg class="ab-moon" viewBox="0 0 200 200">
+        <defs>
+          <radialGradient id="moonGlow"><stop offset="0" stop-color="#fff2c9" stop-opacity=".55" /><stop offset="1" stop-color="#ffd98a" stop-opacity="0" /></radialGradient>
+          <mask id="crescent"><rect width="200" height="200" fill="#fff" /><circle cx="122" cy="84" r="44" fill="#000" /></mask>
+          <radialGradient id="moonFace" cx="40%" cy="40%"><stop offset="0" stop-color="#fffaf0" /><stop offset="1" stop-color="#ffe3a3" /></radialGradient>
+        </defs>
+        <circle cx="100" cy="100" r="96" fill="url(#moonGlow)" />
+        <circle cx="100" cy="100" r="50" fill="url(#moonFace)" mask="url(#crescent)" />
+      </svg>
+      <div class="ab-clouds">
+        <span class="c c1"></span><span class="c c2"></span><span class="c c3"></span><span class="c c4"></span><span class="c c5"></span><span class="c c6"></span>
+      </div>
+      <div class="ab-glow"></div>
+    </div>
+
+    <!-- hero -->
+    <header class="shell ab-hero">
+      <div class="ab-intro">
+        <p class="eyebrow reveal"><span class="num">05</span> About <span class="jp">夢</span></p>
+        <h1 class="display reveal" style="--d:.06s">Hi, I’m <em>Julian&nbsp;P.</em></h1>
+        <p class="lede reveal" style="--d:.12s">
+          A computer vision researcher, a founder, and a perpetual student of one question:
+          how do machines come to understand the physical world well enough to act in it?
+        </p>
+      </div>
+      <figure class="ab-portrait reveal" style="--d:.18s">
+        <div class="ab-arch">
+          <Image src={portrait} alt="Julian P. standing in front of NASA's Space Launch System rocket inside the Vehicle Assembly Building" widths={[480, 760, 1100]} sizes="(max-width: 900px) 80vw, 34vw" loading="eager" />
+        </div>
+        <figcaption class="mono">Beside the Space Launch System, Kennedy Space Center</figcaption>
+      </figure>
+    </header>
+
+    <!-- story -->
+    <section class="shell ab-sec ab-story">
+      <div class="ab-story-text body reveal">
+        <p>I build intelligent autonomous systems that perceive, reason about, and act in complex environments. I earned my B.S. in Computer Science at the University of Central Florida, where research took me from <strong>machine learning for radiochemistry</strong> with the DOE and NNSA, to real-time <strong>drone perception</strong>, to <strong>radio-frequency spectrum mapping</strong> for an unmanned vehicle with the Army Research Laboratory.</p>
+        <p>Today I’m a researcher at UCF’s <strong>Institute for Simulation &amp; Training</strong>, and I founded and lead technical development at <strong>Auriel Systems</strong> — autonomous ground and aerial systems that use computer vision and light, rather than chemicals, to protect crops.</p>
+        <p>In Spring 2027 I begin an <strong>M.S. in Computer Science at UCF</strong>, the next step toward a Ph.D. and a career as a robotics researcher and engineer.</p>
+      </div>
+      <blockquote class="ab-q reveal" style="--d:.08s">
+        <p>“How can autonomous, learning-based systems form <em>dependable, actionable</em> representations of the physical world — and use them to complete challenging tasks?”</p>
+        <cite class="mono">The question behind the work</cite>
+      </blockquote>
+    </section>
+
+    <!-- focus -->
+    <section class="shell ab-sec">
+      <p class="eyebrow reveal">Toward a Ph.D.</p>
+      <h2 class="h1 reveal">What I want to <em>study</em></h2>
+      <ol class="ab-focus">
+        {focus.map((f, i) => (
+          <li class="reveal" style={`--d:${i * 0.06}s`}>
+            <span class="star" aria-hidden="true">✦</span>
+            <h3 class="h3">{f.k}</h3>
+            <p>{f.p}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <!-- off the clock -->
+    <section class="shell ab-sec">
+      <p class="eyebrow reveal">Off the clock</p>
+      <ul class="ab-off">
+        {offClock.map((o, i) => (
+          <li class="reveal" style={`--d:${(i % 3) * 0.06}s`}>
+            {o.href ? <a href={o.href}><strong>{o.k}</strong> <span aria-hidden="true">↗</span></a> : <strong>{o.k}</strong>}
+            <p>{o.p}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="shell ab-sec ab-end">
+      <p class="h1 reveal">Good night — <em>or good morning.</em></p>
+      <p class="lede reveal" style="--d:.06s">Whether it’s research, a role, or Auriel, I’d love to hear what you’re building.</p>
+      <div class="ab-cta reveal" style="--d:.12s">
+        <a class="btn" href="/contact">Get in touch <span class="arrow">→</span></a>
+        <a class="btn btn--ghost" href="/#capabilities">See the work</a>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .ab {
+    position: relative;
+    color: var(--ink);
+    background: linear-gradient(180deg, #070a1f 0%, #0d1033 30%, #1c1445 58%, #3a1d4f 80%, #4a2440 100%);
+    overflow: hidden;
+  }
+  .ab-sky { position: absolute; inset: 0; pointer-events: none; }
+  .ab-stars { position: fixed; inset: 0; width: 100vw; height: 100vh; }
+  .ab > :not(.ab-sky) { position: relative; z-index: 1; }
+  .ab-moon { position: absolute; top: 9vh; right: 9vw; width: clamp(130px, 15vw, 220px); filter: drop-shadow(0 0 40px rgb(255 220 150 / .35)); animation: moon 12s ease-in-out infinite; }
+  @keyframes moon { 50% { transform: translateY(-8px) rotate(-3deg); } }
+  .ab-clouds .c { position: absolute; border-radius: 50%; filter: blur(28px); opacity: .55; animation: cloud 40s ease-in-out infinite alternate; }
+  .c1 { width: 42vw; height: 14vw; top: 30vh; left: -10vw; background: radial-gradient(closest-side, #ff9fc8, transparent); }
+  .c2 { width: 36vw; height: 12vw; top: 22vh; right: -6vw; background: radial-gradient(closest-side, #ffb7d6, transparent); animation-duration: 52s; }
+  .c3 { width: 50vw; height: 16vw; top: 120vh; left: 20vw; background: radial-gradient(closest-side, #f78fbf, transparent); animation-duration: 60s; }
+  .c4 { width: 38vw; height: 12vw; top: 190vh; right: -8vw; background: radial-gradient(closest-side, #ffc4dd, transparent); }
+  .c5 { width: 46vw; height: 14vw; top: 260vh; left: -12vw; background: radial-gradient(closest-side, #ff9fc8, transparent); animation-duration: 48s; }
+  .c6 { width: 60vw; height: 20vw; bottom: -6vw; left: 20vw; background: radial-gradient(closest-side, #ffcf8a, transparent); opacity: .45; }
+  @keyframes cloud { to { transform: translateX(6vw); } }
+  .ab-glow { position: absolute; left: 0; right: 0; bottom: 0; height: 60vh; background: radial-gradient(60% 80% at 50% 100%, rgb(255 200 110 / .28), transparent 70%); }
+
+  .ab-hero { position: relative; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: center; padding-top: calc(var(--nav-h) + 6vh); padding-bottom: 8vh; }
+  .ab-hero .display { margin-top: 24px; font-size: clamp(3rem, 8vw, 7.4rem); }
+  .ab-hero .display em { color: #ffd98a; text-shadow: 0 0 40px rgb(255 217 138 / .35); }
+  .ab-hero .lede { margin-top: 26px; color: rgb(243 240 234 / .85); }
+  .ab-portrait { margin: 0; justify-self: center; width: min(100%, 440px); }
+  .ab-arch {
+    position: relative; aspect-ratio: 3 / 4; border-radius: 999px 999px 24px 24px; overflow: hidden;
+    border: 1px solid rgb(255 230 180 / .35);
+    box-shadow: 0 0 0 10px rgb(255 220 160 / .05), 0 30px 120px -20px rgb(255 190 110 / .45), 0 0 80px rgb(255 160 200 / .18);
+  }
+  .ab-arch img { width: 100%; height: 100%; object-fit: cover; object-position: 58% 50%; filter: saturate(1.05) contrast(1.02); }
+  .ab-arch::after { content: ''; position: absolute; inset: 0; background: radial-gradient(80% 50% at 50% 0%, rgb(255 210 140 / .18), transparent 70%); pointer-events: none; }
+  .ab-portrait figcaption { margin-top: 14px; text-align: center; font-size: .68rem; letter-spacing: .1em; color: var(--ink-3); }
+
+  .ab-sec { position: relative; padding-block: clamp(80px, 13vh, 150px); }
+  .ab-story { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
+  .ab-story-text { font-size: clamp(1.05rem, 1.4vw, 1.2rem); line-height: 1.75; color: rgb(243 240 234 / .82); max-width: 60ch; }
+  .ab-story-text strong { color: #fff; font-weight: 500; }
+  .ab-q { padding: 34px; border-radius: 24px; background: rgb(255 255 255 / .04); border: 1px solid rgb(255 230 180 / .18); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .ab-q p { font-family: var(--f-serif); font-size: clamp(1.5rem, 2.6vw, 2.2rem); line-height: 1.18; }
+  .ab-q em { color: #ffd98a; }
+  .ab-q cite { display: block; margin-top: 18px; font-style: normal; font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); }
+
+  .ab-sec > .h1 { margin-top: 22px; }
+  .ab-sec .h1 em, .ab-end .h1 em { color: #ffb6d5; }
+  .ab-focus { list-style: none; margin-top: 46px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+  .ab-focus li { padding: 26px 22px 28px; border-radius: 20px; border: 1px solid rgb(255 255 255 / .1); background: linear-gradient(180deg, rgb(255 220 160 / .06), rgb(255 160 210 / .03)); }
+  .ab-focus .star { color: #ffd98a; text-shadow: 0 0 14px #ffd98a; font-size: 1.1rem; }
+  .ab-focus .h3 { margin: 16px 0 10px; font-size: 1.08rem; }
+  .ab-focus p { color: var(--ink-2); font-size: .92rem; line-height: 1.55; }
+
+  .ab-off { list-style: none; margin-top: 30px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+  .ab-off li { padding: 24px 24px 26px 0; border-bottom: 1px solid var(--line); }
+  .ab-off strong { font-family: var(--f-serif); font-weight: 400; font-size: 1.6rem; }
+  .ab-off a { text-decoration: none; }
+  .ab-off a:hover strong { color: #ffd98a; }
+  .ab-off p { margin-top: 6px; color: var(--ink-2); font-size: .93rem; }
+
+  .ab-end { text-align: center; padding-bottom: clamp(120px, 20vh, 220px); }
+  .ab-end .lede { margin: 20px auto 0; }
+  .ab-cta { margin-top: 28px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+  @media (max-width: 1100px) { .ab-focus { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 900px) {
+    .ab-hero, .ab-story { grid-template-columns: 1fr; }
+    .ab-portrait { width: min(80%, 380px); }
+    .ab-off { grid-template-columns: 1fr 1fr; }
+    .ab-moon { top: 12vh; right: 4vw; opacity: .8; }
+  }
+  @media (max-width: 560px) { .ab-focus, .ab-off { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  import { startNightSky } from '../scenes/about/nightsky';
+  import { reducedMotion } from '../scripts/smooth';
+  const c = document.querySelector<HTMLCanvasElement>('.ab-stars')!;
+  const sky = startNightSky(c, reducedMotion());
+  sky.start();
+  document.addEventListener('visibilitychange', () => (document.hidden ? sky.stop() : sky.start()));
+</script>

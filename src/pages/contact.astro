@@ -116,9 +116,14 @@ const topics = [
 
     // ?topic=cv (linked from the footer) pre-selects "CV request" and prefills the message.
     const params = new URLSearchParams(window.location.search);
-    if (params.get('topic') === 'cv') {
+    const topicParam = params.get('topic');
+    if (topicParam === 'cv') {
       topicSel.value = 'CV request';
       if (!msg.value.trim()) msg.value = 'Hi Julian, could you share your CV?';
+    } else if (topicParam === 'auriel') {
+      topicSel.value = 'Auriel Systems / investment';
+    } else if (topicParam === 'research') {
+      topicSel.value = 'Research collaboration';
     }
 
     const setStatus = (state: 'sending' | 'sent' | 'error', text: string) => {

@@ -17,13 +17,6 @@ welded, simplified (meshoptimizer), smooth normals recomputed, no textures/mater
 - License: Public domain (as marked on Wikimedia Commons)
 - Modifications: see above; decimated 1,083,370 → ~40,000 triangles.
 
-## sls.glb — NASA Space Launch System (SLS) Block 1
-- Title: "Space Launch System (SLS) Block 1" (3D Printing set)
-- Author/institution: NASA
-- Source: https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Printing/Space%20Launch%20System%20(SLS)%20Block%201
-- License: NASA 3D Resources are "free and without copyright" (https://github.com/nasa/NASA-3D-Resources); see NASA media usage guidelines https://www.nasa.gov/nasa-brand-center/images-and-media/
-- Modifications: see above; decimated 274,432 → ~20,000 triangles. Not an endorsement by NASA.
-
 ## column.glb — Ancient Greek column
 - Title: "Antike griechische Säule 20220605"
 - Author: PantheraLeo1359531 (Wikimedia Commons)

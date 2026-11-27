@@ -1,43 +1,44 @@
-# Astro Starter Kit: Minimal
+# julianp-cs.dev
 
-```sh
-npm create astro@latest -- --template minimal
+Personal site of **Julian P.** — computer vision & robotics researcher, founder of Auriel Systems.
+
+Built with [Astro](https://astro.build) (static output), [Three.js](https://threejs.org) with hand-written GLSL, and [Lenis](https://lenis.darkroom.engineering). Deployed on Vercel.
+
+## Highlights
+
+- **Cinematic intro** — a ray-marched Schwarzschild black hole (null geodesics, lensed accretion disk with relativistic beaming) that you fall into, reality shattering into a Voronoi tear, a procedural wormhole, and floating objects that settle into an isometric bedroom diorama. All 3D objects are modeled in code except two public-domain museum scans. See `src/scenes/hero/`.
+- **Adaptive quality** — GPU tiering, reduced-resolution ray-march target, frame-time-based downgrade, render pausing off-screen, and a static fallback for `prefers-reduced-motion` / no WebGL.
+- **Pages** — capabilities (Florida sunset + launch), projects (neon cloudscape with David), Auriel Systems, Fxcheux virtual photography, about (night sky), contact.
+
+## Develop
+
+```bash
+npm install
+npm run dev        # http://localhost:4321
+npm run build      # astro build + privacy check
+npm run preview
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+Requires Node 22+.
 
-## 🚀 Project Structure
+## Content
 
-Inside of your Astro project, you'll see the following folders and files:
+| What | Where |
+| --- | --- |
+| CV, research, publications, skills | `src/data/cv.ts` |
+| Projects | `src/data/projects.ts` + `src/assets/projects/` |
+| **Auriel Systems updates** | add a Markdown file to `src/content/auriel-updates/` (see the README in that folder) |
+| Art gallery | drop images in `src/assets/art/portrait/` or `src/assets/art/landscape/` |
+| Site links / nav | `src/data/site.ts` |
 
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
+## Contact form
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+The form posts to [Web3Forms](https://web3forms.com). Create a free access key and set `PUBLIC_WEB3FORMS_KEY` in Vercel → Project → Settings → Environment Variables (see `.env.example`). Without a key the form shows a polite notice and links to LinkedIn.
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+## Privacy guard
 
-Any static assets, like images, can be placed in the `public/` directory.
+`scripts/privacy-check.mjs` runs after every build and fails it if the owner's surname appears anywhere in `src/`, `public/`, or `dist/` (paths or contents), or if any built JPEG carries GPS EXIF data.
 
-## 🧞 Commands
+## Credits
 
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+3D model credits are in `public/models/CREDITS.md` and on `/colophon`. Typefaces are licensed under the SIL Open Font License.

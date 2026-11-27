@@ -279,7 +279,10 @@ export class HeroEngine {
     const m = new THREE.Matrix4().lookAt(pos, look, new THREE.Vector3(Math.sin(p * 0.6) * 0.15, 1, 0).normalize());
     u.uCamPos.value.copy(pos);
     u.uCamRot.value.setFromMatrix4(m);
-    u.uFov.value = Math.tan(THREE.MathUtils.degToRad(lerp(42, 64, plunge) / 2)) * 2;
+    // keep at least ~42° of horizontal view on portrait screens so the whole disk fits
+    const aspect = this.camera.aspect;
+    const base = aspect < 1 ? THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(21)) / Math.max(0.45, aspect))) : 42;
+    u.uFov.value = Math.tan(THREE.MathUtils.degToRad(lerp(base, Math.max(64, base), plunge) / 2)) * 2;
     u.uHole.value = (1 - smoothstep(p, T.tear[0] + 0.02, T.tear[1])) * (1 - 0.94 * smoothstep(plunge, 0.55, 1.0));
     u.uTear.value = range(p, T.tear[0], T.tear[1]);
     u.uTunnel.value = smoothstep(p, T.tear[1] - 0.03, T.tear[1] + 0.02);
