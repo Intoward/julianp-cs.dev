@@ -63,9 +63,10 @@ export function grassBlockTextures() {
 export function checkerTexture() {
   const [c, ctx] = canvas(512, 512);
   const s = 512 / 8;
+  // corners (0,0) and (7,7) are dark so the room's board has a dark a1 ("light on the right")
   for (let y = 0; y < 8; y++)
     for (let x = 0; x < 8; x++) {
-      ctx.fillStyle = (x + y) % 2 ? '#2a1d16' : '#e8dcc6';
+      ctx.fillStyle = (x + y) % 2 ? '#e8dcc6' : '#2a1d16';
       ctx.fillRect(x * s, y * s, s, s);
     }
   return tex(c);
@@ -167,11 +168,171 @@ export function whiteboardTexture() {
   ctx.fillStyle = red;
   ctx.fillText('|ψ|²', 900, 210);
 
+  drawWhiteboardDoodles(ctx, serif);
+
   // frame
   ctx.strokeStyle = '#b9bcc4';
   ctx.lineWidth = 18;
   ctx.strokeRect(0, 0, W, H);
   return tex(c);
+}
+
+/** Hand-drawn marker doodles + scribbles around the equations (seeded, so it never changes). */
+function drawWhiteboardDoodles(ctx: CanvasRenderingContext2D, serif: string) {
+  const r = rng(77);
+  const blue = '#1f3a8a';
+  const red = '#b3261e';
+  const green = '#2e7d4f';
+  const black = '#26262b';
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  const pen = (color: string, w = 3) => {
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = w;
+  };
+  // a slightly wobbly polyline, like a real marker stroke
+  const line = (pts: [number, number][], wobble = 1.2) => {
+    ctx.beginPath();
+    pts.forEach(([x, y], i) => {
+      const jx = x + (r() - 0.5) * wobble;
+      const jy = y + (r() - 0.5) * wobble;
+      i ? ctx.lineTo(jx, jy) : ctx.moveTo(jx, jy);
+    });
+    ctx.stroke();
+  };
+  const circle = (cx: number, cy: number, rad: number, from = 0, to = Math.PI * 2, sq = 1) => {
+    const pts: [number, number][] = [];
+    for (let i = 0; i <= 28; i++) {
+      const a = from + ((to - from) * i) / 28;
+      pts.push([cx + Math.cos(a) * rad, cy + Math.sin(a) * rad * sq]);
+    }
+    line(pts, 1.4);
+  };
+  const arrow = (x0: number, y0: number, x1: number, y1: number, bend = 0) => {
+    const mx = (x0 + x1) / 2 - (y1 - y0) * bend;
+    const my = (y0 + y1) / 2 + (x1 - x0) * bend;
+    const pts: [number, number][] = [];
+    for (let i = 0; i <= 16; i++) {
+      const t = i / 16;
+      pts.push([(1 - t) * (1 - t) * x0 + 2 * (1 - t) * t * mx + t * t * x1, (1 - t) * (1 - t) * y0 + 2 * (1 - t) * t * my + t * t * y1]);
+    }
+    line(pts);
+    const a = Math.atan2(y1 - pts[14][1], x1 - pts[14][0]);
+    line([[x1 - Math.cos(a - 0.45) * 14, y1 - Math.sin(a - 0.45) * 14], [x1, y1], [x1 - Math.cos(a + 0.45) * 14, y1 - Math.sin(a + 0.45) * 14]]);
+  };
+  const text = (s: string, x: number, y: number, size: number, color: string, rot = 0) => {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.font = `italic ${size}px ${serif}`;
+    ctx.fillStyle = color;
+    ctx.fillText(s, 0, 0);
+    ctx.restore();
+  };
+
+  // --- top right: a wireframe cube, a smiley and a spiral ---
+  pen(black, 3);
+  const cube = (x: number, y: number, s: number) => {
+    const o = s * 0.45;
+    line([[x, y], [x + s, y], [x + s, y + s], [x, y + s], [x, y]]);
+    line([[x + o, y - o], [x + s + o, y - o], [x + s + o, y + s - o]]);
+    line([[x, y], [x + o, y - o]]);
+    line([[x + s, y], [x + s + o, y - o]]);
+    line([[x + s, y + s], [x + s + o, y + s - o]]);
+    ctx.setLineDash([7, 8]);
+    line([[x + o, y - o], [x + o, y + s - o], [x + s + o, y + s - o]], 0.4);
+    line([[x, y + s], [x + o, y + s - o]], 0.4);
+    ctx.setLineDash([]);
+  };
+  cube(632, 92, 62);
+  pen(green, 3);
+  circle(796, 92, 34);
+  ctx.fillRect(782, 80, 5, 7);
+  ctx.fillRect(804, 80, 5, 7);
+  circle(796, 94, 20, 0.35, Math.PI - 0.35);
+  text('hi!', 840, 70, 30, green, -0.12);
+  pen(blue, 2.5);
+  const spiral: [number, number][] = [];
+  for (let i = 0; i < 70; i++) {
+    const a = i * 0.32;
+    spiral.push([928 + Math.cos(a) * i * 0.45, 92 + Math.sin(a) * i * 0.45]);
+  }
+  line(spiral, 0.8);
+
+  // --- right: a two-link robot arm with joint angles ---
+  pen(black, 4);
+  const base: [number, number] = [700, 588];
+  const j1: [number, number] = [748, 505];
+  const j2: [number, number] = [848, 482];
+  line([[base[0] - 36, base[1] + 14], [base[0] + 36, base[1] + 14]]);
+  line([[base[0] - 22, base[1] + 14], [base[0], base[1]], [base[0] + 22, base[1] + 14]]);
+  line([base, j1, j2]);
+  for (const [x, y] of [base, j1, j2]) circle(x, y, 9);
+  // gripper
+  line([[j2[0] + 8, j2[1] - 6], [j2[0] + 30, j2[1] - 14], [j2[0] + 40, j2[1] - 4]]);
+  line([[j2[0] + 8, j2[1] + 6], [j2[0] + 30, j2[1] + 12], [j2[0] + 40, j2[1] + 4]]);
+  pen(red, 2.5);
+  circle(base[0], base[1], 34, -Math.PI / 2 - 0.1, -1.08);
+  text('θ₁', base[0] + 24, base[1] - 38, 30, red);
+  circle(j1[0], j1[1], 30, -0.28, 1.06 + Math.PI);
+  text('θ₂', j1[0] - 4, j1[1] - 34, 30, red);
+  pen('#5a6275', 2);
+  ctx.setLineDash([6, 7]);
+  line([[j1[0], j1[1]], [j1[0] + 70, j1[1] - 2]], 0.3);
+  ctx.setLineDash([]);
+  text('IK?', 905, 540, 34, blue, 0.06);
+
+  // --- top middle: a TODO list ---
+  text('todo:', 458, 66, 30, black, -0.03);
+  pen(black, 2.5);
+  const items = ['train model', 'fix drift', 'coffee'];
+  items.forEach((s, i) => {
+    const y = 104 + i * 34;
+    line([[460, y - 17], [479, y - 17], [479, y + 2], [460, y + 2], [460, y - 17]]);
+    text(s, 490, y, 24, black, -0.02);
+  });
+  pen(green, 3.5);
+  line([[462, 162], [469, 171], [486, 144]], 0.6); // "coffee" is done
+
+  // --- bottom: a scribbled-out mistake, a heart, a doodled crewmate ---
+
+  // a scribbled-out first attempt next to the Dirac label
+  text('m = E/c', 250, 492, 30, blue, 0.02);
+  pen(blue, 3);
+  const scrib: [number, number][] = [];
+  for (let i = 0; i < 18; i++) scrib.push([244 + i * 6.5, 470 + (i % 2 ? 18 : -2) + (r() - 0.5) * 4]);
+  line(scrib, 0.6);
+
+  pen(red, 3);
+  const heart: [number, number][] = [];
+  for (let i = 0; i <= 40; i++) {
+    const t = (i / 40) * Math.PI * 2;
+    heart.push([450 + 16 * Math.sin(t) ** 3 * 1.1, 560 - (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * 1.1]);
+  }
+  line(heart, 0.6);
+
+  // tiny crewmate doodle in red marker
+  pen(red, 3);
+  const cx = 528;
+  const cy = 560;
+  line([[cx - 14, cy + 26], [cx - 14, cy - 8], [cx - 10, cy - 20], [cx, cy - 26], [cx + 10, cy - 24], [cx + 16, cy - 14], [cx + 16, cy + 26], [cx + 6, cy + 26], [cx + 6, cy + 14], [cx - 4, cy + 14], [cx - 4, cy + 26], [cx - 14, cy + 26]], 0.8);
+  line([[cx - 14, cy - 4], [cx - 22, cy - 4], [cx - 22, cy + 16], [cx - 14, cy + 16]], 0.8);
+  pen(blue, 3);
+  line([[cx - 2, cy - 14], [cx + 18, cy - 14], [cx + 20, cy - 8], [cx + 18, cy - 4], [cx - 2, cy - 4], [cx - 4, cy - 9], [cx - 2, cy - 14]], 0.6);
+  text('sus', cx + 26, cy + 22, 24, red, 0.1);
+
+  // arrows tying it together
+  pen('#5a6275', 2.5);
+  arrow(590, 190, 676, 262, 0.18);
+  arrow(985, 380, 950, 505, -0.2);
+  // a few loose ticks / stars
+  pen(blue, 2.5);
+  for (const [sx, sy] of [[430, 300], [982, 596], [410, 52]] as [number, number][]) {
+    line([[sx - 9, sy], [sx + 9, sy]], 0.5);
+    line([[sx, sy - 9], [sx, sy + 9]], 0.5);
+    line([[sx - 6, sy - 6], [sx + 6, sy + 6]], 0.5);
+  }
 }
 
 /* ---------------- monitor: scrolling code + a training curve ---------------- */

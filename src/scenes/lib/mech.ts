@@ -36,6 +36,8 @@ export function makeMech() {
 
   /* ---- legs ---- */
   const legs: THREE.Group[] = [];
+  const knees: THREE.Group[] = [];
+  const elbows: THREE.Group[] = [];
   for (const s of [-1, 1]) {
     const hip = at(new THREE.Group(), s * 0.17, 1.02, 0, 0, 0, s * 0.06);
     hip.add(at(box(0.16, 0.16, 0.18, frame), 0, -0.02, 0));
@@ -55,6 +57,7 @@ export function makeMech() {
     ankle.add(at(box(0.18, 0.04, 0.4, frame), 0, -0.07, 0.04));
     root.add(hip);
     legs.push(hip);
+    knees.push(knee);
   }
 
   /* ---- waist + skirt ---- */
@@ -110,7 +113,60 @@ export function makeMech() {
     elbow.add(at(wedge(0.06, 0.26, 0.17, plate, 0.3), s * 0.08, -0.15, 0));
     elbow.add(at(box(0.09, 0.09, 0.1, frame), 0, -0.34, 0.01));
     arms.push(shoulder);
+    elbows.push(elbow);
   }
+
+  /* ---- extra detail: trim, panel lines, thrusters, shield, sensors ---- */
+  const accent = new THREE.MeshStandardMaterial({ color: '#b8402f', metalness: 0.4, roughness: 0.4 });
+  const nozzle = new THREE.MeshStandardMaterial({ color: '#3a3d44', metalness: 0.85, roughness: 0.35, side: THREE.DoubleSide });
+  const glow = new THREE.MeshBasicMaterial({ color: '#ffb347' });
+  // knee caps with a gold trim line, shin panel lines, toe caps
+  knees.forEach((k, i) => {
+    const s = i ? 1 : -1;
+    k.add(at(box(0.1, 0.018, 0.02, trim, 0.006), 0, 0.05, 0.16, -0.3));
+    for (let j = 0; j < 2; j++) k.add(at(box(0.012, 0.18, 0.012, frame, 0.004), (j ? 1 : -1) * 0.05, -0.2, 0.163, 0.08));
+    k.add(at(box(0.05, 0.05, 0.02, accent, 0.01), s * 0.09, -0.08, 0.12));
+  });
+  // hip armour accents and a belt buckle
+  for (const s of [-1, 1]) root.add(at(box(0.012, 0.22, 0.03, trim, 0.004), s * 0.31, 0.96, 0.06, 0, 0, s * 0.12));
+  root.add(at(box(0.08, 0.05, 0.03, trim, 0.01), 0, 1.09, 0.12));
+  // chest: collar plates + intake grilles
+  torso.add(at(wedge(0.22, 0.06, 0.12, plate, 0.3), 0, 0.42, 0.06));
+  for (const s of [-1, 1]) {
+    torso.add(at(box(0.08, 0.06, 0.02, frame, 0.006), s * 0.13, 0.22, 0.165));
+    for (let j = 0; j < 3; j++) torso.add(at(box(0.06, 0.006, 0.01, eye, 0.002), s * 0.13, 0.205 + j * 0.016, 0.177));
+  }
+  // backpack thrusters with a faint glow, plus two side fins
+  for (const s of [-1, 1]) {
+    const bell = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.055, 0.1, 16, 1, true), nozzle);
+    at(bell, s * 0.08, 0.1, -0.24);
+    bell.castShadow = true;
+    torso.add(bell);
+    const flame = new THREE.Mesh(new THREE.CircleGeometry(0.03, 16), glow);
+    at(flame, s * 0.08, 0.05, -0.24, Math.PI / 2);
+    torso.add(flame);
+    torso.add(at(wedge(0.03, 0.18, 0.12, armor, 0.5), s * 0.17, 0.3, -0.24, 0, 0, s * 0.3));
+  }
+  // shoulder stripes
+  arms.forEach((sh, i) => {
+    const s = i ? 1 : -1;
+    sh.add(at(box(0.2, 0.012, 0.03, accent, 0.004), s * 0.06, 0.155, 0.1, 0, 0, s * -0.3));
+    sh.add(at(box(0.03, 0.05, 0.03, frame, 0.008), s * 0.12, 0.2, 0, 0, 0, s * -0.3)); // vernier
+  });
+  // shield on the left forearm
+  const shield = new THREE.Group();
+  shield.add(at(wedge(0.05, 0.46, 0.24, armor, 0.35), 0, 0, 0, Math.PI));
+  shield.add(at(box(0.012, 0.38, 0.03, trim, 0.004), -0.028, 0.02, 0));
+  shield.add(at(box(0.014, 0.08, 0.08, accent, 0.01), -0.03, 0.1, 0));
+  at(shield, -0.11, -0.16, 0.02, 0, 0, 0.05);
+  elbows[0].add(shield);
+  // head: side sensors, an antenna and cheek vents
+  for (const s of [-1, 1]) {
+    head.add(at(box(0.03, 0.05, 0.06, plate, 0.01), s * 0.08, 0.05, 0));
+    head.add(at(box(0.012, 0.02, 0.012, eye, 0.003), s * 0.096, 0.05, 0.02));
+    head.add(at(box(0.03, 0.008, 0.01, frame, 0.002), s * 0.03, 0.0, 0.09));
+  }
+  head.add(at(box(0.008, 0.12, 0.008, trim, 0.003), -0.05, 0.15, -0.03, 0, 0, 0.2));
 
   /* ---- katana-style blade in the right hand, held low ---- */
   const blade = new THREE.Group();

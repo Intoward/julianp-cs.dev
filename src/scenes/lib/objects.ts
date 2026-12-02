@@ -20,12 +20,16 @@ function mesh(g: THREE.BufferGeometry, m: THREE.Material, shadow = true) {
 export function makeRook(color: THREE.ColorRepresentation = '#e8e3d9'): Animated {
   const g = new THREE.Group();
   const mat = phys(color, { roughness: 0.38, clearcoat: 0.5, clearcoatRoughness: 0.3 });
-  // lathe profile (radius, height) — base, collar, tapered tower, flared head
+  // lathe profile (radius, height) — base, collar, tapered tower, flared head.
+  // Everything above the base is stretched ×1.4 for Staunton proportions
+  // (height ≈ 1.35× base width) so it matches the room's chess set.
+  const TOWER = 1.4;
+  const ty = (y: number) => (y <= 0.2 ? y : 0.2 + (y - 0.2) * TOWER);
   const pts = [
     [0, 0], [0.5, 0], [0.52, 0.04], [0.5, 0.09], [0.44, 0.12], [0.46, 0.16], [0.4, 0.2],
     [0.33, 0.24], [0.3, 0.3], [0.27, 0.5], [0.26, 0.66], [0.3, 0.7], [0.36, 0.72], [0.38, 0.76],
     [0.36, 0.8], [0.4, 0.84], [0.4, 0.98], [0.3, 0.98], [0.3, 0.9], [0, 0.9],
-  ].map(([r, y]) => new THREE.Vector2(r, y));
+  ].map(([r, y]) => new THREE.Vector2(r, ty(y)));
   g.add(mesh(new THREE.LatheGeometry(pts, 64), mat));
   // crenellations: 5 merlons as extruded ring sectors
   const n = 5;
@@ -38,7 +42,7 @@ export function makeRook(color: THREE.ColorRepresentation = '#e8e3d9'): Animated
     const geo = new THREE.ExtrudeGeometry(s, { depth: 0.12, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.01, bevelSegments: 2, curveSegments: 12 });
     geo.rotateX(-Math.PI / 2);
     const m = mesh(geo, mat);
-    m.position.y = 0.97;
+    m.position.y = ty(0.97);
     g.add(m);
   }
   return { object: g };

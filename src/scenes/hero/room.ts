@@ -3,6 +3,8 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { checkerTexture, cloudTexture, makeScreen, whiteboardTexture, windowTexture, rng } from '../lib/textures';
 import { makeLeafGeometry, makeNugget, makeOrange, makeRook } from '../lib/objects';
 import { makeMech } from '../lib/mech';
+import { makePiece, ROOK_SCALE, type PieceKind } from '../lib/chess';
+import { makeBooks, makeCubeShelf, makeGamerChair, makeHeadphoneStand, makeRecordPlayer, makeRubberDuck } from '../lib/props';
 
 export type SlotName = 'rook' | 'crewmate' | 'orange' | 'grass' | 'rocket' | 'nugget' | 'eth';
 
@@ -150,33 +152,24 @@ export function buildRoom(opts: { venus?: THREE.Object3D | null }) {
   place(desk, -2.55, 0, -1.6);
   addR(desk, 0.12);
 
-  /* ---------------- chair ---------------- */
-  const chair = new THREE.Group();
-  const fabric = std('#7b2d2b', { roughness: 0.85 });
-  chair.add(place(rbox(0.5, 0.08, 0.5, fabric, 0.03), 0, 0.46, 0));
-  chair.add(place(rbox(0.07, 0.6, 0.48, fabric, 0.03), 0.24, 0.78, 0));
-  chair.add(place(mk(new THREE.CylinderGeometry(0.03, 0.03, 0.36, 8), std('#222')), 0, 0.24, 0));
-  for (let i = 0; i < 5; i++) {
-    const a = (i / 5) * Math.PI * 2;
-    const leg = mk(new THREE.BoxGeometry(0.3, 0.03, 0.04), std('#222'));
-    leg.position.set(Math.cos(a) * 0.15, 0.05, Math.sin(a) * 0.15);
-    leg.rotation.y = -a;
-    chair.add(leg);
-  }
-  place(chair, -1.6, 0, -1.6);
+  /* ---------------- gamer chair (the crewmate sits here) ---------------- */
+  // The backrest reclines from x = chair + 0.3; the crewmate sits a touch forward
+  // of the seat centre so its backpack clears the backrest.
+  const chair = makeGamerChair();
+  place(chair, -1.56, 0, -1.6);
   addR(chair, 0.18);
-  const crewSlot = place(new THREE.Group(), -1.62, 0.2, -1.6, -Math.PI / 2);
+  const crewSlot = place(new THREE.Group(), -1.68, 0.2, -1.6, -Math.PI / 2);
   crewSlot.scale.setScalar(0.62);
   room.add(crewSlot);
 
-  /* ---------------- bed ---------------- */
+  /* ---------------- bed (pillows toward the front of the room) ---------------- */
   const bed = new THREE.Group();
   bed.add(place(rbox(1.3, 0.3, 2.1, std('#3b2a20', { roughness: 0.6 }), 0.04), 0, 0.15, 0));
   bed.add(place(rbox(1.22, 0.2, 2.0, std('#efe6da', { roughness: 0.95 }), 0.08), 0, 0.4, 0));
   bed.add(place(rbox(1.24, 0.12, 1.3, std('#b75c4b', { roughness: 0.95 }), 0.06), 0, 0.53, 0.35));
   bed.add(place(rbox(0.5, 0.14, 0.34, std('#fbf6ee', { roughness: 1 }), 0.07), -0.3, 0.57, -0.75));
   bed.add(place(rbox(0.5, 0.14, 0.34, std('#fbf6ee', { roughness: 1 }), 0.07), 0.3, 0.57, -0.75));
-  place(bed, -2.3, 0, 1.6);
+  place(bed, -2.3, 0, 1.6, Math.PI);
   addR(bed, 0.22);
 
   /* ---------------- whiteboard (back wall) ---------------- */
@@ -188,43 +181,67 @@ export function buildRoom(opts: { venus?: THREE.Object3D | null }) {
   place(wb, -1.05, 1.95, -2.985);
   addR(wb, 0.26);
 
-  /* ---------------- shelf with the rocket + ether crystal ---------------- */
-  const shelf = place(rbox(1.5, 0.05, 0.36, std('#3b2a20', { roughness: 0.5 }), 0.012), 0.95, 2.35, -2.8);
-  addR(shelf, 0.3);
-  const rocketSlot = place(new THREE.Group(), 0.5, 2.375, -2.8);
-  rocketSlot.scale.setScalar(0.75);
-  room.add(rocketSlot);
-  const ethSlot = place(new THREE.Group(), 1.35, 2.62, -2.8);
-  ethSlot.scale.setScalar(0.28);
-  room.add(ethSlot);
-  // a few books
+  /* ---------------- floating shelf (left wall, above the bed): rocket + ether crystal ---------------- */
+  // Runs along the left wall (local +x → world −z). The landing slots live in a
+  // separate, never-scaled anchor so the reveal animation can't shrink them.
+  const SHELF_AT = [-2.81, 1.8, 1.6] as const;
+  const floating = place(new THREE.Group(), ...SHELF_AT, Math.PI / 2);
+  floating.add(rbox(1.5, 0.05, 0.36, std('#3b2a20', { roughness: 0.5 }), 0.012));
+  const bracketMat = std('#1f1f22', { metalness: 0.6, roughness: 0.4 });
+  for (const x of [-0.5, 0.5]) {
+    floating.add(place(mk(new THREE.BoxGeometry(0.03, 0.18, 0.025), bracketMat), x, -0.115, -0.165));
+    floating.add(place(mk(new THREE.BoxGeometry(0.03, 0.025, 0.3), bracketMat), x, -0.035, -0.03));
+  }
   const bookCols = ['#2f4a6b', '#7b2d2b', '#c9a26b', '#2e5a43'];
   bookCols.forEach((c, i) => {
-    const b = rbox(0.06, 0.26 - (i % 2) * 0.04, 0.22, std(c), 0.006);
-    b.position.set(0.82 + i * 0.07, 2.375 + (0.13 - (i % 2) * 0.02), -2.8);
-    addR(b, 0.34);
+    const h = 0.26 - (i % 2) * 0.04;
+    floating.add(place(rbox(0.06, h, 0.22, std(c), 0.006), -0.13 + i * 0.07, 0.025 + h / 2, 0));
   });
+  addR(floating, 0.3);
+  const shelfAnchor = place(new THREE.Group(), ...SHELF_AT, Math.PI / 2);
+  room.add(shelfAnchor);
+  const rocketSlot = place(new THREE.Group(), -0.45, 0.025, 0);
+  rocketSlot.scale.setScalar(0.75);
+  shelfAnchor.add(rocketSlot);
+  const ethSlot = place(new THREE.Group(), 0.4, 0.27, 0);
+  ethSlot.scale.setScalar(0.28);
+  shelfAnchor.add(ethSlot);
 
-  /* ---------------- mech display (back wall) ---------------- */
-  const mechGroup = new THREE.Group();
-  const plinth = rbox(0.9, 0.36, 0.6, std('#16171b', { roughness: 0.4, metalness: 0.3 }), 0.03);
-  plinth.position.y = 0.18;
-  mechGroup.add(plinth);
+  /* ---------------- white cube bookshelf (back wall), 4 × 2 ---------------- */
+  const cubes = makeCubeShelf(4, 2);
+  const shelfUnit = cubes.object;
+  // cubbies: [row][col], row 0 = bottom. Four hold books, four hold keepsakes.
+  const cell = (r: number, c: number) => cubes.cells[r][c];
+  const putIn = (o: THREE.Object3D, r: number, c: number, dx = 0, dz = 0, ry = 0) => {
+    const p = cell(r, c);
+    o.position.set(p.x + dx, p.y, p.z + dz);
+    o.rotation.y = ry;
+    shelfUnit.add(o);
+  };
+  putIn(makeBooks(11), 1, 0);
+  putIn(makeBooks(23), 0, 1);
+  putIn(makeBooks(37), 1, 2);
+  putIn(makeBooks(41), 0, 3);
+  // 1) studio headphones on a stand
+  putIn(makeHeadphoneStand(), 1, 1, 0, -0.01, 0.35);
+  // 2) a detailed miniature mech on a little display base
+  const mini = new THREE.Group();
+  mini.add(place(mk(new THREE.CylinderGeometry(0.07, 0.075, 0.012, 6), std('#16171b', { roughness: 0.35, metalness: 0.3 })), 0, 0.006, 0));
   const mech = makeMech();
-  mech.object.scale.setScalar(0.52);
-  mech.object.position.y = 0.36;
-  mech.object.rotation.y = 0.25;
-  mechGroup.add(mech.object);
+  mech.object.scale.setScalar(0.125);
+  mech.object.position.y = 0.012;
+  mini.add(mech.object);
   animated.push(mech.update);
-  const ringMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.0, 1.45, 0.8), toneMapped: false });
-  const ring = mk(new THREE.TorusGeometry(0.58, 0.018, 12, 96), ringMat, false);
-  ring.position.set(0, 0.98, -0.28);
-  mechGroup.add(ring);
-  const ringLight = new THREE.PointLight('#ffc07a', 1.6, 2.4, 1.8);
-  ringLight.position.set(0, 1.0, 0.1);
-  mechGroup.add(ringLight);
-  place(mechGroup, 0.95, 0, -2.62);
-  addR(mechGroup, 0.38);
+  putIn(mini, 1, 3, 0, -0.02, 0.3);
+  // 3) a giant rubber duck
+  putIn(makeRubberDuck(), 0, 2, 0, 0, 0.75);
+  // 4) a record player, spinning
+  const turntable = makeRecordPlayer();
+  putIn(turntable.object, 0, 0, 0, 0.0, 0.08);
+  animated.push(turntable.update);
+  // under the right half of the whiteboard, where the statue and orange tree don't hide it
+  place(shelfUnit, 0.42, 0, -3.0 + cubes.depth / 2 + 0.006);
+  addR(shelfUnit, 0.38);
 
   /* ---------------- Venus with a continuous light coil + clouds ---------------- */
   const statue = new THREE.Group();
@@ -303,28 +320,41 @@ export function buildRoom(opts: { venus?: THREE.Object3D | null }) {
   board.position.y = 0.535;
   board.rotation.y = 0.3;
   chess.add(board);
+  /*
+   * Byrne vs Fischer, New York 1956 ("Game of the Century"): the famous smothered
+   * mate from the line Byrne avoided — 18.Bxe6? Qb5+ 19.Kg1 Ne2+ 20.Kf1 Ng3+
+   * 21.Kg1 Qf1+!! 22.Rxf1 Ne2#. White sits on the +x side (rank 1 at +x, h-file
+   * toward −z), so a1 is the dark corner nearest the camera. The flying hero rook
+   * lands on h1, completing the cage around the white king.
+   */
   const sq = 0.48 / 8;
-  const pieceMat = (white: boolean) => new THREE.MeshPhysicalMaterial({ color: white ? '#f4f1ea' : '#1b1b1f', roughness: 0.3, clearcoat: 0.6 });
-  const pawnPts = [[0, 0], [0.4, 0], [0.4, 0.1], [0.28, 0.2], [0.16, 0.5], [0.24, 0.56], [0.1, 0.62], [0.2, 0.78], [0.14, 0.92], [0, 0.96]].map(([r, y]) => new THREE.Vector2(r, y));
-  const pawnGeo = new THREE.LatheGeometry(pawnPts, 20);
-  const pieces: [number, number, boolean][] = [[1, 1, true], [2, 2, true], [5, 1, true], [4, 3, false], [6, 6, false], [3, 6, false], [2, 5, false]];
+  const square = (s: string) => {
+    const file = s.charCodeAt(0) - 97; // a → 0
+    const rank = Number(s[1]) - 1; // 1 → 0
+    return new THREE.Vector3((3.5 - rank) * sq, 0, (3.5 - file) * sq);
+  };
+  const POSITION: [string, PieceKind, boolean][] = [
+    // White (Byrne)
+    ['g1', 'k', true], ['f1', 'r', true], ['a3', 'q', true], ['c5', 'b', true], ['e6', 'b', true], ['f3', 'n', true],
+    ['a2', 'p', true], ['d4', 'p', true], ['f2', 'p', true], ['g2', 'p', true], ['h2', 'p', true],
+    // Black (Fischer) — the knight on e2 delivers mate
+    ['g8', 'k', false], ['a8', 'r', false], ['e8', 'r', false], ['g7', 'b', false], ['e2', 'n', false],
+    ['a7', 'p', false], ['b7', 'p', false], ['c6', 'p', false], ['f7', 'p', false], ['g6', 'p', false], ['h7', 'p', false],
+  ];
   const boardGroup = new THREE.Group();
   boardGroup.position.y = 0.548;
   boardGroup.rotation.y = 0.3;
-  for (const [cx, cz, w] of pieces) {
-    const p = mk(pawnGeo, pieceMat(w));
-    p.scale.setScalar(0.06);
-    p.position.set((cx - 3.5) * sq, 0, (cz - 3.5) * sq);
+  for (const [at, kind, white] of POSITION) {
+    // knights face the opponent: White looks toward −x, Black toward +x
+    const p = kind === 'r' ? makeRook(white ? '#e8e3d9' : '#1b1b1f').object : makePiece(kind, white, white ? Math.PI : 0);
+    p.scale.setScalar(sq * (kind === 'r' ? ROOK_SCALE : 1));
+    p.position.copy(square(at));
     boardGroup.add(p);
   }
-  const blackRook = makeRook('#1b1b1f').object;
-  blackRook.scale.setScalar(0.07);
-  blackRook.position.set((7 - 3.5) * sq, 0, (7 - 3.5) * sq);
-  boardGroup.add(blackRook);
   chess.add(boardGroup);
   const rookSlot = new THREE.Group();
-  rookSlot.position.set((0 - 3.5) * sq, 0, (0 - 3.5) * sq);
-  rookSlot.scale.setScalar(0.07);
+  rookSlot.position.copy(square('h1'));
+  rookSlot.scale.setScalar(sq * ROOK_SCALE);
   boardGroup.add(rookSlot);
   // stools
   for (const s of [-1, 1]) {
@@ -337,11 +367,28 @@ export function buildRoom(opts: { venus?: THREE.Object3D | null }) {
 
   /* ---------------- baby orange tree ---------------- */
   const tree = new THREE.Group();
-  tree.add(place(mk(new THREE.CylinderGeometry(0.24, 0.18, 0.36, 32), std('#b5674a', { roughness: 0.8 })), 0, 0.18, 0));
-  tree.add(place(mk(new THREE.CylinderGeometry(0.22, 0.22, 0.02, 32), std('#3a2a1f', { roughness: 1 })), 0, 0.35, 0));
+  // Terracotta pot as one hollow lathe (outer wall, rolled rim, inner wall) with the
+  // soil sitting a little below the rim. The old version stacked a soil disc flush
+  // with the pot's closed top cap, and the two coplanar faces z-fought (flickered).
+  const potProfile = [
+    [0, 0], [0.175, 0], [0.18, 0.02], [0.235, 0.31], [0.255, 0.315], [0.262, 0.34], [0.252, 0.368],
+    [0.228, 0.37], [0.216, 0.345], [0.2, 0.1], [0, 0.085],
+  ].map(([r, y]) => new THREE.Vector2(r, y));
+  tree.add(mk(new THREE.LatheGeometry(potProfile, 48), std('#b5674a', { roughness: 0.8 })));
+  tree.add(place(mk(new THREE.CylinderGeometry(0.214, 0.2, 0.03, 40), std('#3a2a1f', { roughness: 1 }), false), 0, 0.3, 0));
+  const pebble = std('#6d5a4a', { roughness: 0.9 });
+  const pr = rng(5);
+  for (let i = 0; i < 9; i++) {
+    const a = pr() * Math.PI * 2;
+    const d = 0.05 + pr() * 0.13;
+    const p = mk(new THREE.SphereGeometry(0.012 + pr() * 0.01, 8, 6), pebble, false);
+    p.scale.y = 0.6;
+    p.position.set(Math.cos(a) * d, 0.317, Math.sin(a) * d);
+    tree.add(p);
+  }
   const bark = std('#5b4330', { roughness: 0.9 });
-  const trunk = mk(new THREE.CylinderGeometry(0.025, 0.04, 0.7, 8), bark);
-  trunk.position.y = 0.7;
+  const trunk = mk(new THREE.CylinderGeometry(0.025, 0.04, 0.76, 8), bark);
+  trunk.position.y = 0.68; // rooted just below the soil surface
   tree.add(trunk);
   const leafMat = new THREE.MeshPhysicalMaterial({ color: '#2f7a2c', roughness: 0.4, clearcoat: 0.5, side: THREE.DoubleSide });
   const leafGeo = makeLeafGeometry(0.16, 0.06);
@@ -422,7 +469,7 @@ export function buildRoom(opts: { venus?: THREE.Object3D | null }) {
   key.shadow.bias = -0.0008;
   key.shadow.normalBias = 0.02;
   room.add(key, key.target);
-  const lights = [hemi, key, lampLight, ringLight, coilLight, flLight, screenGlow];
+  const lights = [hemi, key, lampLight, coilLight, flLight, screenGlow];
   const lightBase = lights.map((l) => l.intensity);
 
   const slots: Record<SlotName, THREE.Object3D> = {
