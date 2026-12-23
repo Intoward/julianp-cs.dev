@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { rng } from './textures';
+import { rng, rugTexture } from './textures';
 
 /* Furniture + small props for the hero bedroom. All built from primitives, ~1 unit = 1 m. */
 
@@ -22,6 +22,147 @@ const at = <T extends THREE.Object3D>(o: T, x: number, y: number, z: number, rx 
   o.rotation.set(rx, ry, rz);
   return o;
 };
+
+/* ============================== quilted bed ============================== */
+export function makeBed() {
+  const bed = new THREE.Group();
+  const oak = std('#955739', { roughness: .55 });
+  const linen = std('#fff2de', { roughness: 1 });
+  const velvet = std('#ac7083', { roughness: .9 });
+  const trim = std('#d79985');
+  for (const x of [-.55, .55]) {
+    for (const z of [-.89, .89]) {
+      bed.add(at(mk(new THREE.CylinderGeometry(.058, .043, .19, 12), oak), x, .095, z));
+    }
+  }
+  bed.add(at(rbox(1.34, .16, 2.13, oak, .04), 0, .215, 0));
+  bed.add(at(rbox(1.36, .055, 2.15, trim, .02), 0, .295, 0));
+  bed.add(at(rbox(1.26, .22, 2.04, linen, .075), 0, .422, 0));
+  // Padded channels, taller in the middle.
+  for (let i = -3; i <= 3; i++) {
+    const h = .77 - i * i * .013;
+    bed.add(at(rbox(.2, h, .16, velvet, .078), i * .195, .22 + h / 2, -1.02));
+  }
+
+  // A quilt and a folded runner share the mattress profile. Bend over each
+  // edge instead of stretching the top surface down the side of a box.
+  const drape = (runner: boolean) => {
+    const g = new THREE.PlaneGeometry(1, 1, 80, runner ? 24 : 72);
+    const { position, uv } = g.attributes;
+    const colors = new Float32Array(position.count * 3);
+    const coral = new THREE.Color('#d86b62');
+    const lilac = new THREE.Color('#9880d3');
+    const cream = new THREE.Color('#ffdebd');
+    const tint = new THREE.Color();
+    for (let i = 0; i < position.count; i++) {
+      const u = uv.getX(i) * 2 - 1, v = 1 - uv.getY(i);
+      const side = Math.max(0, (Math.abs(u) - .8) * 5);
+      const foot = runner ? 0 : Math.max(0, (v - 8 / 9) * 9);
+      const x = THREE.MathUtils.clamp(u, -.8, .8) * .738 + Math.sign(u) * (.086 + (runner ? .038 : 0)) * Math.sin(side * 1.68);
+      const z = runner ? .45 + v * .43 + .017 * Math.sin(5 * u) : -.46 + Math.min(8 / 9, v) * 1.61 + .101 * Math.sin(foot * 1.65);
+      const stitch = Math.abs(Math.sin(u * Math.PI * 2.5) * Math.sin((z + .46) * 8.8));
+      const puff = runner ? .069 + .006 * Math.cos(20 * v) : .049 * Math.sqrt(stitch);
+      const hem = runner ? 0 : .034 * Math.exp(-((v - .075) ** 2) * 650);
+      const y = .577 + puff + hem - .28 * Math.max(side, foot) ** 1.6
+        + .01 * Math.sin(17 * x + 3 * z) + .007 * Math.cos(13 * z - x * 5);
+      position.setXYZ(i, x, y, z);
+      const stripe = v < .09 || v > .91 || Math.abs(v - .21) < .02 || Math.abs(v - .79) < .02;
+      if (runner) tint.copy(stripe ? cream : lilac);
+      else tint.copy(v < .135 ? cream : coral).multiplyScalar(.76 + .24 * Math.sqrt(stitch));
+      tint.toArray(colors, i * 3);
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    g.computeVertexNormals();
+    bed.add(mk(g, std('#ffffff', { side: THREE.DoubleSide, vertexColors: true, roughness: 1 })));
+  };
+  drape(false);
+  drape(true);
+
+  const pillow = new THREE.SphereGeometry(1, 40, 24);
+  const p = pillow.attributes.position;
+  const round = (x: number) => Math.sign(x) * Math.abs(x) ** .59;
+  for (let i = 0; i < p.count; i++) {
+    const x = round(p.getX(i)), z = round(p.getZ(i));
+    p.setXYZ(i, x * .285, .118 * round(p.getY(i)) + .028 * (x * z) ** 2, z * .202);
+  }
+  pillow.computeVertexNormals();
+  for (const s of [-1, 1]) bed.add(at(mk(pillow, linen), s * .3, .665, -.731, .54, s * .09, s * .04));
+  const star = new THREE.Shape();
+  for (let i = 0; i < 10; i++) {
+    const a = i * Math.PI / 5, r = i % 2 ? .076 : .143;
+    if (i === 0) star.moveTo(0, r);
+    else star.lineTo(Math.sin(a) * r, Math.cos(a) * r);
+  }
+  star.closePath();
+  const cushion = new THREE.ExtrudeGeometry(star, { depth: .045, bevelSize: .031, bevelThickness: .047, bevelSegments: 5 });
+  bed.add(at(mk(cushion, std('#ffbd4f')), .04, .738, -.555, -.45, .12, -.13));
+  return bed;
+}
+
+/* ============================== scalloped checker rug ============================== */
+export function makeRug() {
+  const outline = new THREE.Shape();
+  for (let i = 0; i < 240; i++) {
+    const a = Math.PI * 2 * i / 240;
+    const r = 1.26 + .078 * Math.cos(12 * a);
+    if (!i) outline.moveTo(r, 0);
+    else outline.lineTo(r * Math.cos(a), r * Math.sin(a));
+  }
+  outline.closePath();
+  const geo = new THREE.ExtrudeGeometry(outline, { depth: .014, bevelEnabled: false });
+  const rug = mk(geo, std('#ffffff', { map: rugTexture(), roughness: 1 }), false);
+  return at(rug, 0, .003, 0, -Math.PI / 2);
+}
+
+/* ============================== white glass gaming tower ============================== */
+export function makeGamingPC() {
+  const object = new THREE.Group();
+  const shell = std('#f6f8ff', { roughness: .35, metalness: .12 });
+  const dark = std('#292a46', { roughness: .45 });
+  const led = new THREE.MeshBasicMaterial({ color: '#75f9ff' });
+  const box = (w: number, h: number, d: number, m: THREE.Material, x: number, y: number, z: number) =>
+    object.add(at(rbox(w, h, d, m), x, y, z));
+  box(.295, .58, .49, shell, 0, .315, 0);
+  for (const z of [-.192, .192]) box(.26, .038, .052, dark, 0, .019, z);
+  box(.25, .526, .012, dark, 0, .316, .246);
+  box(.014, .418, .42, dark, .147, .344, -.005);
+  for (let i = 0; i < 7; i++) box(.19, .004, .012, dark, 0, .606, i * .035 - .146);
+  // Graphics card, illuminated memory, power strip and tinted side window.
+  box(.03, .061, .32, shell, .16, .221, -.024);
+  box(.008, .012, .255, led, .177, .225, -.035);
+  for (const z of [.07, .112]) box(.022, .17, .018, led, .163, .4, z);
+  box(.009, .012, .395, led, .149, .091, 0);
+  box(.005, .417, .42, phys('#b5d5ff', { transparent: true, opacity: .135, depthWrite: false, roughness: .12 }), .185, .344, -.005);
+
+  // All fan rotors share one clock and one draw material.
+  const fans = new THREE.ShaderMaterial({
+    uniforms: { time: { value: 0 } },
+    vertexShader: `varying vec2 p; void main(){
+      p = uv * 2. - 1.;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
+    }`,
+    fragmentShader: `varying vec2 p; uniform float time; void main(){
+      float r = length(p), a = atan(p.y, p.x + .0001);
+      vec3 rgb = .53 + .48 * cos(a + time + vec3(0., 2.094, 4.189));
+      float blade = .5 + .5 * sin(7. * (a + .75*r - time*2.));
+      float ring = smoothstep(.66, .79, r) * (1. - smoothstep(.91, .97, r));
+      vec3 color = rgb*rgb * (ring*2.1 + .37*blade) + .044;
+      gl_FragColor = vec4(mix(vec3(.94), color, smoothstep(.17,.28,r)), 1.);
+    }`,
+  });
+  const disc = new THREE.CircleGeometry(.109, 36);
+  for (const y of [.19, .442]) object.add(at(mk(disc, fans, false), 0, y, .254));
+  const cooler = at(mk(disc, fans, false), .165, .406, -.073, 0, Math.PI / 2);
+  cooler.scale.setScalar(.79);
+  object.add(cooler);
+  return {
+    object,
+    update(t: number) {
+      fans.uniforms.time.value = t;
+      led.color.setHSL(.65 + .18 * Math.sin(.8 * t), .94, .7).multiplyScalar(1.65);
+    },
+  };
+}
 
 /* ============================== cube bookshelf ============================== */
 export const CUBE = 0.335; // inner cubby size

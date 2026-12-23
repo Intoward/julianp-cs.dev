@@ -4,7 +4,7 @@ import { checkerTexture, cloudTexture, makeScreen, whiteboardTexture, windowText
 import { makeLeafGeometry, makeNugget, makeOrange, makeRook } from '../lib/objects';
 import { makeMech } from '../lib/mech';
 import { makePiece, ROOK_SCALE, type PieceKind } from '../lib/chess';
-import { makeBooks, makeCubeShelf, makeGamerChair, makeHeadphoneStand, makeRecordPlayer, makeRubberDuck } from '../lib/props';
+import { makeBed, makeBooks, makeCubeShelf, makeGamerChair, makeGamingPC, makeHeadphoneStand, makeRecordPlayer, makeRubberDuck, makeRug } from '../lib/props';
 
 export type SlotName = 'rook' | 'crewmate' | 'orange' | 'grass' | 'rocket' | 'nugget' | 'eth';
 
@@ -100,23 +100,25 @@ export function buildRoom(opts: { venus?: THREE.Object3D | null }) {
   // monitor
   const screen = makeScreen();
   const mon = new THREE.Group();
-  mon.add(place(rbox(0.05, 0.42, 0.68, std('#111214', { metalness: 0.4, roughness: 0.4 }), 0.015), 0, 0, 0));
-  const disp = mk(new THREE.PlaneGeometry(0.64, 0.38), new THREE.MeshBasicMaterial({ map: screen.texture, toneMapped: false }), false);
+  mon.add(place(rbox(.05, .49, .79, std('#111214', { metalness: .4, roughness: .4 }), .015), 0, 0, 0));
+  const disp = mk(new THREE.PlaneGeometry(.75, .45), new THREE.MeshBasicMaterial({ map: screen.texture, toneMapped: false }), false);
   disp.rotation.y = Math.PI / 2;
   disp.position.x = 0.027;
   mon.add(disp);
   mon.add(place(rbox(0.04, 0.22, 0.04, std('#1a1b1e'), 0.01), -0.04, -0.27, 0));
   mon.add(place(rbox(0.22, 0.015, 0.2, std('#1a1b1e'), 0.006), -0.02, -0.38, 0));
-  place(mon, -0.18, 1.17, 0);
-  mon.rotation.y = 0;
+  place(mon, -.145, 1.17, -.147, -.18);
   desk.add(mon);
   animated.push((t) => screen.update(t));
-  const screenGlow = new THREE.PointLight('#8fb2ff', 1.2, 2.2, 2);
-  screenGlow.position.set(0.25, 1.15, 0);
+  const screenGlow = new THREE.PointLight('#8fb2ff', .68, 1.5, 2);
+  screenGlow.position.set(.19, 1.15, -.09);
   desk.add(screenGlow);
+  const pc = makeGamingPC();
+  desk.add(place(pc.object, -.125, .785, .745));
+  animated.push(pc.update);
   // keyboard + mouse
-  desk.add(place(rbox(0.18, 0.02, 0.5, std('#1c1d22'), 0.006), 0.18, 0.795, 0));
-  desk.add(place(rbox(0.1, 0.025, 0.06, std('#1c1d22'), 0.012), 0.2, 0.795, 0.42));
+  desk.add(place(rbox(0.18, 0.02, 0.5, std('#1c1d22'), 0.006), .29, .795, 0));
+  desk.add(place(rbox(0.1, 0.025, 0.06, std('#1c1d22'), 0.012), 0.2, 0.795, .345));
   // desk lamp
   const lampMat = std('#c9a26b', { metalness: 0.8, roughness: 0.3 });
   const lamp = new THREE.Group();
@@ -136,17 +138,18 @@ export function buildRoom(opts: { venus?: THREE.Object3D | null }) {
   lampLight.position.set(0.25, 0.4, 0);
   lampLight.castShadow = false;
   lamp.add(lampLight);
-  place(lamp, -0.1, 0.785, -0.8);
+  place(lamp, -.265, .785, -.825);
   desk.add(lamp);
   // plate (dino nuggets land here)
   const plate = mk(new THREE.CylinderGeometry(0.17, 0.13, 0.02, 32), std('#f4f1ea', { roughness: 0.25 }));
-  place(plate, 0.12, 0.795, 0.72);
+  const plateX = .248, plateZ = .655;
+  place(plate, plateX, .795, plateZ);
   desk.add(plate);
   for (let i = 0; i < 4; i++) {
     const n = makeNugget(i % 2).object;
     n.scale.setScalar(0.11);
     n.rotation.set(-Math.PI / 2 + 0.1, 0, i * 1.7);
-    n.position.set(0.12 + Math.cos(i * 1.9) * 0.07, 0.82 + i * 0.012, 0.72 + Math.sin(i * 1.9) * 0.07);
+    n.position.set(plateX + Math.cos(i * 1.9) * .07, .82 + i * .012, plateZ + Math.sin(i * 1.9) * .07);
     addR(n, 0.6 + i * 0.03, desk);
   }
   place(desk, -2.55, 0, -1.6);
@@ -162,15 +165,7 @@ export function buildRoom(opts: { venus?: THREE.Object3D | null }) {
   crewSlot.scale.setScalar(0.62);
   room.add(crewSlot);
 
-  /* ---------------- bed (pillows toward the front of the room) ---------------- */
-  const bed = new THREE.Group();
-  bed.add(place(rbox(1.3, 0.3, 2.1, std('#3b2a20', { roughness: 0.6 }), 0.04), 0, 0.15, 0));
-  bed.add(place(rbox(1.22, 0.2, 2.0, std('#efe6da', { roughness: 0.95 }), 0.08), 0, 0.4, 0));
-  bed.add(place(rbox(1.24, 0.12, 1.3, std('#b75c4b', { roughness: 0.95 }), 0.06), 0, 0.53, 0.35));
-  bed.add(place(rbox(0.5, 0.14, 0.34, std('#fbf6ee', { roughness: 1 }), 0.07), -0.3, 0.57, -0.75));
-  bed.add(place(rbox(0.5, 0.14, 0.34, std('#fbf6ee', { roughness: 1 }), 0.07), 0.3, 0.57, -0.75));
-  place(bed, -2.3, 0, 1.6, Math.PI);
-  addR(bed, 0.22);
+  addR(place(makeBed(), -2.235, 0, 1.62), .22);
 
   /* ---------------- whiteboard (back wall) ---------------- */
   const wb = new THREE.Group();
@@ -233,8 +228,10 @@ export function buildRoom(opts: { venus?: THREE.Object3D | null }) {
   mini.add(mech.object);
   animated.push(mech.update);
   putIn(mini, 1, 3, 0, -0.02, 0.3);
-  // 3) a giant rubber duck
-  putIn(makeRubberDuck(), 0, 2, 0, 0, 0.75);
+  // The bill points down local +X. Turn it toward the open corner (+X, +Z).
+  const duck = makeRubberDuck();
+  putIn(duck, 0, 2, -.016, .045, -.93);
+  duck.rotateZ(.12);
   // 4) a record player, spinning
   const turntable = makeRecordPlayer();
   putIn(turntable.object, 0, 0, 0, 0.0, 0.08);
@@ -260,29 +257,35 @@ export function buildRoom(opts: { venus?: THREE.Object3D | null }) {
     });
     v.scale.setScalar(1.75);
     v.position.y = 0.4;
+    v.rotation.y -= .28;
     statue.add(v);
   }
   // continuous helix of light wrapping the statue
-  const turns = 4.2;
+  const turns = 3.65;
   const pts: THREE.Vector3[] = [];
   for (let i = 0; i <= 400; i++) {
     const k = i / 400;
     const a = k * turns * Math.PI * 2;
-    const r = 0.36 + Math.sin(k * Math.PI) * 0.05;
-    pts.push(new THREE.Vector3(Math.cos(a) * r, 0.5 + k * 1.55 + Math.sin(a * 2) * 0.03, Math.sin(a) * r));
+    const r = .416 + .067 * Math.sin(a * .65) + .043 * Math.cos(a * 1.4) - .065 * k * k;
+    pts.push(new THREE.Vector3(Math.cos(a) * r, .49 + k * 1.6 + Math.sin(a * 1.6) * .035, Math.sin(a) * r));
   }
   const coilMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.9, 1.55, 1.15), toneMapped: false });
-  const coil = mk(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 600, 0.016, 8), coilMat, false);
+  const coil = mk(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 400, .012, 8), coilMat, false);
+  for (const point of [pts[0], pts[pts.length - 1]]) {
+    const tip = mk(new THREE.SphereGeometry(.026, 16, 10), coilMat, false);
+    tip.position.copy(point);
+    coil.add(tip);
+  }
   statue.add(coil);
-  const coilLight = new THREE.PointLight('#fff0d2', 1.3, 2.4, 1.6);
-  coilLight.position.y = 1.4;
+  const coilLight = new THREE.PointLight('#ffc881', .52, 1.9, 1.6);
+  coilLight.position.set(-.43, 1.75, .49);
   statue.add(coilLight);
   // clouds hugging the statue
   const cloudMats = [cloudTexture(3, '#ffffff'), cloudTexture(8, '#fff3ea'), cloudTexture(13, '#f7f0ff')];
   const clouds: THREE.Sprite[] = [];
   const cr = rng(9);
   for (let i = 0; i < 5; i++) {
-    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudMats[i % 3], transparent: true, depthWrite: false, opacity: 0.62, color: '#f3ebe2' }));
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudMats[i % 3], transparent: true, depthWrite: false, opacity: .4, color: '#f3ebe2' }));
     const a = (i / 5) * Math.PI * 2;
     s.position.set(Math.cos(a) * 0.42, 0.4 + cr() * 0.3 + (i % 3) * 0.3, Math.sin(a) * 0.42);
     s.scale.setScalar(0.5 + cr() * 0.3);
@@ -298,19 +301,15 @@ export function buildRoom(opts: { venus?: THREE.Object3D | null }) {
       s.position.z = Math.sin(a) * 0.44;
       s.position.y = s.userData.y + Math.sin(t * 0.5 + i) * 0.04;
     });
-    coilMat.color.setRGB(1.9, 1.55, 1.15).multiplyScalar(0.92 + Math.sin(t * 1.2) * 0.08);
+    coil.rotation.y = t * .39;
+    coilMat.color.setRGB(2.12, 1.46, .73).multiplyScalar(.92 + Math.sin(t * 1.2) * .08);
   });
   place(statue, 2.25, 0, -2.25);
   addR(statue, 0.42);
 
   /* ---------------- chess table (the giant rook lands here) ---------------- */
   const chess = new THREE.Group();
-  const rug = mk(new THREE.CylinderGeometry(1.2, 1.2, 0.01, 64), std('#b4875a', { roughness: 1 }), false);
-  rug.position.y = 0.006;
-  chess.add(rug);
-  const rugIn = mk(new THREE.CylinderGeometry(0.95, 0.95, 0.012, 64), std('#8a4b3a', { roughness: 1 }), false);
-  rugIn.position.y = 0.008;
-  chess.add(rugIn);
+  chess.add(makeRug());
   chess.add(place(mk(new THREE.CylinderGeometry(0.42, 0.42, 0.04, 48), wood), 0, 0.5, 0));
   chess.add(place(mk(new THREE.CylinderGeometry(0.04, 0.06, 0.48, 12), wood), 0, 0.25, 0));
   chess.add(place(mk(new THREE.CylinderGeometry(0.22, 0.24, 0.03, 32), wood), 0, 0.015, 0));
@@ -483,7 +482,7 @@ export function buildRoom(opts: { venus?: THREE.Object3D | null }) {
     grass: grassSlot,
     rocket: rocketSlot,
     nugget: (() => {
-      const s = place(new THREE.Group(), 0.12, 0.86, 0.66);
+      const s = place(new THREE.Group(), plateX, .867, plateZ - .045);
       s.scale.setScalar(0.12);
       s.rotation.set(-Math.PI / 2 + 0.15, 0, 0.6);
       desk.add(s);

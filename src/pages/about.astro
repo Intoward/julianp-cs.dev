@@ -54,7 +54,7 @@ const offClock = [
         </p>
       </div>
       <figure class="ab-portrait reveal" style="--d:.18s">
-        <div class="ab-arch">
+        <div class="ab-frame">
           <Image src={portrait} alt="Julian P. standing in front of NASA's Space Launch System rocket inside the Vehicle Assembly Building" widths={[480, 760, 1100]} sizes="(max-width: 900px) 80vw, 34vw" loading="eager" />
         </div>
         <figcaption class="mono">Beside the Space Launch System, Kennedy Space Center</figcaption>
@@ -138,13 +138,13 @@ const offClock = [
   .ab-hero .display em { color: #ffd98a; text-shadow: 0 0 40px rgb(255 217 138 / .35); }
   .ab-hero .lede { margin-top: 26px; color: rgb(243 240 234 / .85); }
   .ab-portrait { margin: 0; justify-self: center; width: min(100%, 440px); }
-  .ab-arch {
-    position: relative; aspect-ratio: 3 / 4; border-radius: 999px 999px 24px 24px; overflow: hidden;
+  .ab-frame {
+    position: relative; aspect-ratio: 3 / 4; border-radius: clamp(22px, 3vw, 36px); overflow: hidden;
     border: 1px solid rgb(255 230 180 / .35);
     box-shadow: 0 0 0 10px rgb(255 220 160 / .05), 0 30px 120px -20px rgb(255 190 110 / .45), 0 0 80px rgb(255 160 200 / .18);
   }
-  .ab-arch img { width: 100%; height: 100%; object-fit: cover; object-position: 58% 50%; filter: saturate(1.05) contrast(1.02); }
-  .ab-arch::after { content: ''; position: absolute; inset: 0; background: radial-gradient(80% 50% at 50% 0%, rgb(255 210 140 / .18), transparent 70%); pointer-events: none; }
+  .ab-frame img { width: 100%; height: 100%; object-fit: cover; object-position: 58% 50%; filter: saturate(1.05) contrast(1.02); }
+  .ab-frame::after { content: ''; position: absolute; inset: 0; background: radial-gradient(80% 50% at 50% 0%, rgb(255 210 140 / .18), transparent 70%); pointer-events: none; }
   .ab-portrait figcaption { margin-top: 14px; text-align: center; font-size: .68rem; letter-spacing: .1em; color: #efe1f5; }
 
   .ab-sec { position: relative; padding-block: clamp(80px, 13vh, 150px); }

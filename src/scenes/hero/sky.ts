@@ -3,7 +3,7 @@ import * as THREE from 'three';
 /**
  * One full-screen shader drives every backdrop of the intro:
  *   1. a Schwarzschild black hole (null-geodesic ray-march, lensed accretion disk, Doppler beaming)
- *   2. reality shattering into Voronoi shards that open onto
+ *   2. glass shards revealing a corridor of folding, prismatic mirrors
  *   3. an ethereal wormhole tunnel, which then cools into
  *   4. the warm darkness the bedroom floats in.
  * Rendered into a reduced-resolution target and composited behind the 3D scene.
@@ -137,15 +137,6 @@ export function makeSkyMaterial(steps: number) {
       }
 
       /* ---------------- wormhole tunnel ---------------- */
-      // ethereal 4-stop palette: cyan → violet → magenta → gold
-      vec3 pal(float t) {
-        t = fract(t) * 4.0;
-        vec3 c0 = vec3(0.25, 0.9, 1.0), c1 = vec3(0.55, 0.32, 1.0), c2 = vec3(1.0, 0.32, 0.72), c3 = vec3(1.0, 0.78, 0.38);
-        if (t < 1.0) return mix(c0, c1, smoothstep(0.0, 1.0, t));
-        if (t < 2.0) return mix(c1, c2, smoothstep(1.0, 2.0, t));
-        if (t < 3.0) return mix(c2, c3, smoothstep(2.0, 3.0, t));
-        return mix(c3, c0, smoothstep(3.0, 4.0, t));
-      }
       vec3 tunnel(vec2 uv, float warm) {
         // Map distance logarithmically so the distant folds stay legible.
         uv -= vec2(.12*sin(uFlow*.37),.065*cos(uFlow*.49)) * exp(-3.*length(uv));
@@ -200,6 +191,84 @@ export function makeSkyMaterial(steps: number) {
         return vec3(md, hash12(n + mg), length(cell));
       }
 
+      mat2 turn(float a) {
+        float c = cos(a), s = sin(a);
+        return mat2(c, s, -s, c);
+      }
+      vec3 spectrum(float h) {
+        vec3 rgb = .5 + .5 * cos(TAU * (h + vec3(.0, .67, .33)));
+        return .012 + rgb * rgb;
+      }
+
+      // Fold each successive chamber around its own axis. The logarithmic
+      // distance makes nearby facets grow faster as they move past the camera.
+      vec3 mirrors(vec2 uv, float travel) {
+        float r = max(length(uv), .003);
+        float angle = atan(uv.y, uv.x + .00001);
+        float depth = -log(r) + travel;
+        float twist = .45 * sin(depth * 1.8) + .25 * travel;
+        vec3 col = vec3(.009, .002, .026);
+        for (int i = 0; i < 2; ++i) {
+          float layer = float(i);
+          float n = i == 0 ? 6. : 9.;
+          float a = angle + (i == 0 ? twist : -twist * .67);
+          float facet = abs(fract(a * n / TAU + .5) - .5) * 2.;
+          float ridge = abs(facet - .52);
+          float z = depth + layer * .55 + .36 * facet + .12 * sin(5. * facet + travel);
+          vec2 tile = vec2(ridge, fract(z) - .5);
+          float cut = abs(tile.y) + .58 * ridge;
+          float edge = abs(cut - .34);
+          float bevel = exp(-edge * 19.);
+          float wire = exp(-edge * 125.) + .45 * exp(-abs(cut - .265) * 175.);
+          float veins = vnoise(vec3(tile * vec2(32., 4.), travel)) * .7
+                      + vnoise(vec3(tile * vec2(7., 9.), 3.)) * .3;
+          float hue = .16 * floor(z) + .35 * facet + .22 * veins + .34 * layer - .3 * travel;
+          vec3 tint = spectrum(hue);
+          float pane = (.05 + .46 * pow(veins, 3.)) * (1. - smoothstep(.08, .51, cut));
+          col += (tint * (pane + bevel * (.12 + veins) + wire) + vec3(.18) * wire)
+                 * (i == 0 ? 1. : .46);
+        }
+        // Bright, refracted caustics on the spine of each mirror.
+        float flame = .5 + .5 * cos(12. * (angle + twist) + 3. * sin(6. * depth));
+        col += spectrum(depth * .25) * pow(flame, 14.) * .22;
+        return col * smoothstep(.022, .17, r) + vec3(.28, .58, 1.) * exp(-r * 26.);
+      }
+
+      vec3 transition(vec2 uv) {
+        float t = uTear;
+        float travel = t * 4.8 + uTime * .115;
+        vec2 p = uv - vec2(.105 * sin(t * 10.), .07 * cos(t * 13.)) * sin(PI * t);
+        vec3 glass = mirrors(p, travel);
+        if (t < .46) {
+          // Fractures propagate from the horizon. Each pane still contains a
+          // differently tilted view of the disk until the glass falls away.
+          vec3 shard = voronoi(turn(.2 * t) * uv * (6. - 6.5 * t) + 2.5);
+          float delay = .035 + .1 * shard.y + min(.145, .034 * shard.z);
+          float open = smoothstep(delay, delay + .17, t);
+          float lift = smoothstep(.0, .24, t);
+          vec2 ray = turn((shard.y - .5) * lift) * (uv + lift * .17 * vec2(shard.y - .5, .5 - fract(shard.y * 7.)));
+          vec3 diskView = vec3(0.);
+          if (uHole > .001) diskView = blackHole(ray) * uHole;
+          vec3 tint = spectrum(shard.y + .32 * t);
+          float light = exp(-shard.x * 14.) * .34 + exp(-shard.x * 95.) * 1.6;
+          diskView *= mix(vec3(1.), .1 + 1.3 * tint, lift);
+          glass = mix(diskView, glass, open) + (tint + .14) * light
+                * smoothstep(0., .115, t) * (1. - open);
+        }
+        if (uTunnel > 0.) {
+          // An expanding, fluted iris bends the incoming wormhole at its rim.
+          float a = atan(p.y, p.x + .00001);
+          float r = length(p);
+          float radius = uTunnel * (length(.5 * vec2(uRes.x / uRes.y, 1.)) + .42);
+          float d = r * (1. + .125 * cos(9. * a + travel) + .035 * sin(18. * a)) - radius;
+          float rim = exp(-abs(d) * 28.) * sin(PI * uTunnel);
+          vec3 beyond = tunnel(turn(.57 * rim) * mix(p, uv, uTunnel) * (1. + rim * .7), 0.);
+          glass = mix(glass, beyond, (1. - smoothstep(-.10, .10, d)) * smoothstep(0., .04, uTunnel))
+                + (spectrum(a / TAU + t) + .36) * 2.2 * rim;
+        }
+        return glass;
+      }
+
       vec3 roomBackdrop(vec2 uv) {
         float r = length(uv * vec2(0.8, 1.0));
         vec3 c = mix(vec3(0.11, 0.055, 0.035), vec3(0.012, 0.008, 0.008), smoothstep(0.0, 1.15, r));
@@ -210,28 +279,14 @@ export function makeSkyMaterial(steps: number) {
         vec2 uv = (vUv - 0.5) * vec2(uRes.x / uRes.y, 1.0);
         vec3 col = vec3(0.0);
 
-        vec3 base = vec3(0.0);
-        if (uHole > 0.001) base = blackHole(uv - vec2(0.,uLift)) * uHole;
-
         if (uWarm >= 1.) {
           col = roomBackdrop(uv);
         } else if (uTunnel >= 1.) {
           col = tunnel(uv, uWarm);
-        } else if (uTear > 0.001 || uTunnel > 0.001) {
-          vec2 tuv = uv;
-          // shards: open outward from the centre, each with its own delay
-          vec2 wuv = uv * 5.0 + 7.0 + vec2(fbm(vec3(uv * 3.0, 1.0)), fbm(vec3(uv * 3.0, 9.0))) * 1.1;
-          vec3 v = voronoi(wuv);
-          float delay = v.y * 0.45 + clamp(v.z / 9.0, 0.0, 1.0) * 0.0 + length(uv) * 0.5;
-          float open = smoothstep(delay, delay + 0.18, uTear * 1.35);
-          float crack = (1.0 - smoothstep(0.0, 0.012 + uTear * 0.03, v.x)) * smoothstep(0.0, 0.08, uTear) * (1.0 - open * 0.9);
-          vec3 tun = tunnel(tuv * (1.0 + (1.0 - open) * 0.25), uWarm);
-          col = mix(base * (1.0 - smoothstep(0.0, 0.6, uTear) * 0.4), tun, max(open, uTunnel));
-          // prismatic crack light
-          vec3 prism = pal(v.y + uTime * 0.1 + length(uv)) * 1.3 + vec3(0.35);
-          col += prism * crack * (1.0 - uTunnel);
+        } else if (uTear > 0.) {
+          col = transition(uv);
         } else {
-          col = base;
+          col = blackHole(uv - vec2(0., uLift));
         }
 
         if (uWarm > 0.001) col = mix(col, roomBackdrop(uv), smoothstep(0.55, 1.0, uWarm));

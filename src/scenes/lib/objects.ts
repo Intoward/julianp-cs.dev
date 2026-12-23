@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { grassBlockTextures, noiseTexture } from './textures';
+import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { breadingTexture, grassBlockTextures, noiseTexture } from './textures';
 
 export type Animated = { object: THREE.Object3D; update?: (t: number, dt: number, camera?: THREE.Camera) => void };
 
@@ -48,120 +48,155 @@ export function makeRook(color: THREE.ColorRepresentation = '#e8e3d9'): Animated
   return { object: g };
 }
 
-/* ============================== crewmate (original homage) ============================== */
-export function makeCrewmate(color: THREE.ColorRepresentation = '#df1029') {
+/* ============================== inked crewmate ============================== */
+// Rounded, almost rectangular forms. Join the longitude seam before computing
+// normals so neither the ink contour nor the two-tone fill splits at the back.
+function suitForm(w: number, h: number, d: number, top: number, bottom = top) {
+  const sphere = new THREE.SphereGeometry(1, 48, 32);
+  sphere.deleteAttribute('normal');
+  sphere.deleteAttribute('uv');
+  const geo = mergeVertices(sphere);
+  const p = geo.attributes.position;
+  const curve = (n: number, power: number) => Math.sign(n) * Math.pow(Math.abs(n), power);
+  for (let i = 0; i < p.count; i++) {
+    const exponent = p.getY(i) > 0 ? top : bottom;
+    p.setXYZ(i, w * curve(p.getX(i), exponent), h * curve(p.getY(i), exponent), d * curve(p.getZ(i), exponent));
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
+export function makeCrewmate() {
   const root = new THREE.Group();
   const body = new THREE.Group();
   root.add(body);
-  const suit = phys(color, { roughness: .34, clearcoat: .5, clearcoatRoughness: .27 });
-  const shade = phys(new THREE.Color(color).multiplyScalar(.36), { roughness: .48 });
-  const seal = std('#180f24', {roughness: .38});
+  // View-space key keeps the reference's burgundy shadow on the right
+  // even as the character turns through the differently lit environments.
+  const paint = (visor: boolean) => new THREE.ShaderMaterial({
+    uniforms: {
+      sun: { value: visor ? new THREE.Color(.14, .48, .59) : new THREE.Color(.62, 0, 0) },
+      shade: { value: visor ? new THREE.Color(.055, .16, .31) : new THREE.Color(.215, .001, .045) },
+      cutoff: { value: 0 },
+    },
+    defines: visor ? { VISOR: 1 } : {},
+    vertexShader: `
+      varying float light;
+      varying vec3 local;
+      void main() {
+        vec3 eye = normalize(-modelViewMatrix[3].xyz);
+        vec3 right = normalize(cross(vec3(0., 1., 0.), eye));
+        vec3 up = cross(eye, right);
+        light = dot(normalize(normalMatrix * normal), -.51 * right + .36 * up + .78 * eye);
+        local = position;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
+      }`,
+    fragmentShader: `
+      uniform vec3 sun, shade;
+      uniform float cutoff;
+      varying float light;
+      varying vec3 local;
+      void main() {
+        float aa = max(.004, fwidth(light) * .55);
+        vec3 color = mix(shade, sun, smoothstep(cutoff-aa, cutoff+aa, light));
+        #ifdef VISOR
+          vec2 inset = abs((local.xy - vec2(-.042, .018)) / vec2(.381, .224));
+          float edge = dot(pow(inset, vec2(2.78)), vec2(1.));
+          color = mix(sun, shade, smoothstep(.94, 1., edge));
+          vec2 p = local.xy - vec2(-.078, .082);
+          float spot = length(vec2(p.x, p.y - .34 * p.x) / vec2(.115, .067));
+          color = mix(color, vec3(1.04), 1. - smoothstep(.96, 1.04, spot));
+        #else
+          // One tapered stroke at the top of the leg gap, on the torso only.
+          if (local.y < -.48 && local.z > 0.) {
+            float s = clamp((local.x + .21) / .31, 0., 1.);
+            float line = abs(local.y + .647 - .08 * (1. - s) * (1. - s));
+            float width = .028 * smoothstep(0., .24, s) * (1. - smoothstep(.88, 1., s));
+            color = mix(color, vec3(.009, .001, .004), smoothstep(0., .01, width - line));
+          }
+        #endif
+        gl_FragColor = vec4(color, 1.);
+      }`,
+  });
+  const suit = paint(false);
+  const glass = paint(true);
+  const ink = new THREE.MeshBasicMaterial({ color: '#190511', side: THREE.BackSide, depthWrite: false });
+  const rim = new THREE.MeshBasicMaterial({ color: '#112e3e' });
+  const part = (geo: THREE.BufferGeometry, x: number, y: number, z: number) => {
+    const fill = mesh(geo, suit);
+    fill.position.set(x, y, z);
+    const hull = geo.clone();
+    const p = hull.attributes.position;
+    const v = new THREE.Vector3();
+    for (let i = 0; i < p.count; i++) {
+      v.fromBufferAttribute(hull.attributes.normal, i).multiplyScalar(.034);
+      p.setXYZ(i, p.getX(i) + v.x, p.getY(i) + v.y, p.getZ(i) + v.z);
+    }
+    // Paint all the outer strokes first, so the legs join the suit seamlessly.
+    const outline = mesh(hull, ink, false);
+    outline.renderOrder = -1;
+    fill.add(outline);
+    return fill;
+  };
+  body.add(part(suitForm(.474, .656, .418, .72, .36), 0, 1.1, 0));
+  const pack = part(suitForm(.452, .356, .171, .55), 0, .93, -.552);
+  const packPaint = suit.clone();
+  packPaint.uniforms.sun.value.setRGB(.39, 0, .014);
+  packPaint.uniforms.cutoff.value = .48;
+  pack.material = packPaint;
+  pack.renderOrder = -2;
+  body.add(pack);
+  const visor = mesh(suitForm(.381, .224, .145, .72), glass);
+  const gasket = mesh(suitForm(.41, .253, .104, .72), rim);
+  visor.position.set(0, 1.34, .465);
+  gasket.position.set(-.014, 1.34, .46);
+  body.add(visor, gasket);
 
-  const torso = mesh(new THREE.CapsuleGeometry(.52, .45, 24, 64), suit);
-  torso.scale.set(1, 1, .91);
-  torso.position.y = 1.045;
-  body.add(torso);
-
-  // A continuous domed lens and recessed gasket following the helmet's curve.
-  const lens = new THREE.SphereGeometry(1, 80, 48);
-  const points = lens.attributes.position;
-  const colors = new Float32Array(points.count * 3);
-  const round = (v: number) => Math.sign(v) * Math.abs(v) ** .76;
-  const tint = new THREE.Color();
-  const sky = new THREE.Color('#87ebff');
-  for (let i = 0; i < points.count; i++) {
-    const x = round(points.getX(i)), y = round(points.getY(i));
-    points.setXYZ(i, x, y, round(points.getZ(i)) - .58*x*x);
-    tint.set('#072039').lerp(sky, THREE.MathUtils.smoothstep(y, -.68, .65));
-    tint.multiplyScalar(1 - .54*x*x).toArray(colors, i*3);
-  }
-  lens.computeVertexNormals();
-  lens.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-  const rim = mesh(lens, seal);
-  rim.position.set(0, 1.235, .46);
-  rim.scale.set(.472, .28, .185);
-  const visor = mesh(lens, phys('#ffffff', {
-    vertexColors: true, roughness: .16, metalness: .36, clearcoat: 1, clearcoatRoughness: .09,
-  }));
-  visor.position.set(0, 1.24, .505);
-  visor.scale.set(.447, .25, .215);
-  body.add(rim, visor);
-  const reflection = new THREE.MeshBasicMaterial({color:'#efffff'});
-  for (const [x,y,z,w] of [[-.12,1.36,.683,.117],[.045,1.37,.696,.03]]) {
-    const glint = mesh(new THREE.SphereGeometry(1, 32, 16), reflection, false);
-    glint.scale.set(w,.025,.012);
-    glint.rotation.set(-.41,-.23,.1);
-    glint.position.set(x,y,z);
-    body.add(glint);
-  }
-
-  const pack = mesh(new RoundedBoxGeometry(.71,.82,.38,7,.145), suit);
-  pack.position.set(0, .965, -.526);
-  const seam = mesh(new RoundedBoxGeometry(.72,.83,.16,6,.078), shade);
-  seam.position.set(0,.965,-.515);
-  body.add(pack,seam);
-  for (let i = 0; i < 3; i++) {
-    const vent = mesh(new RoundedBoxGeometry(.32,.03,.025,3,.012), shade);
-    vent.position.set(0,.81+i*.077,-.71);
-    body.add(vent);
-  }
-
+  // Counter-turn the hips in flight so the gap stays open in three-quarter view.
+  const hips = new THREE.Group();
+  hips.rotation.y = .38;
+  body.add(hips);
   const legs: THREE.Group[] = [];
   for (const side of [-1, 1]) {
     const hip = new THREE.Group();
-    hip.position.set(side * 0.24, 0.62, 0);
-    const leg = mesh(new THREE.CapsuleGeometry(.213,.257,16,36), suit);
-    leg.position.y = -.27;
-    leg.scale.z = 1.34;
-    const sole = mesh(new RoundedBoxGeometry(.394,.14,.52,6,.07), shade);
-    sole.position.set(0,-.546,.024);
-    hip.add(leg,sole);
-    root.add(hip);
+    hip.position.set(side * .283, .62, 0);
+    hip.add(part(suitForm(.195, .39, .24, .32, .5), 0, -.2, 0));
+    hips.add(hip);
     legs.push(hip);
   }
   const hands: THREE.Mesh[] = [];
   for (const side of [-1, 1]) {
-    const h = mesh(new THREE.SphereGeometry(0.11, 16, 12), suit);
-    h.position.set(side * 0.46, 0.9, 0.2);
+    const h = part(suitForm(.105, .1, .13, .9), side * .36, .9, .5);
     h.visible = false;
     body.add(h);
     hands.push(h);
   }
 
-  let mode: 'run' | 'sit' | 'float' = 'run';
+  let mode: 'sit' | 'float' = 'float';
   const update = (t: number) => {
-    if (mode === 'run') {
-      const s = Math.sin(t * 11);
-      legs[0].rotation.x = s * 0.85;
-      legs[1].rotation.x = -s * 0.85;
-      body.position.y = Math.abs(Math.cos(t * 11)) * 0.07;
-      body.rotation.x = 0.12;
-      body.rotation.z = Math.sin(t * 5.5) * 0.04;
-    } else if (mode === 'float') {
-      legs[0].rotation.x = Math.sin(t * 1.3) * 0.35;
-      legs[1].rotation.x = Math.sin(t * 1.3 + 1.4) * 0.35;
-      body.rotation.z = Math.sin(t * 0.8) * 0.12;
+    if (mode === 'float') {
+      legs[0].rotation.x = -.12 + Math.sin(t * 1.3) * .1;
+      legs[1].rotation.x = .1 - Math.sin(t * 1.3) * .1;
+      body.rotation.set(0, 0, Math.sin(t * .8) * .07);
+      body.position.y = .035 * Math.sin(t * 1.4);
     } else {
       // seated, typing
       legs[0].rotation.x = legs[1].rotation.x = -1.45;
       body.rotation.set(0.08 + Math.sin(t * 0.7) * 0.015, Math.sin(t * 0.4) * 0.04, 0);
       body.position.y = Math.abs(Math.sin(t * 9)) * 0.012;
-      hands[0].position.set(-0.36, 0.86 + Math.max(0, Math.sin(t * 13)) * 0.05, 0.5);
-      hands[1].position.set(0.36, 0.86 + Math.max(0, Math.sin(t * 13 + 2.1)) * 0.05, 0.5);
+      hands[0].position.set(-.26, 1.12 + Math.max(0, Math.sin(t * 13)) * .05, .81);
+      hands[1].position.set(.26, 1.12 + Math.max(0, Math.sin(t * 13 + 2.1)) * .05, .81);
     }
-  };
-  const setMode = (m: typeof mode) => {
-    mode = m;
-    hands.forEach((h) => (h.visible = m === 'sit'));
-    body.rotation.set(0, 0, 0);
-    body.position.y = 0;
   };
   return {
     object: root,
     update,
-    setMode,
-    setModeOnce(m: typeof mode) {
-      if (m !== mode) setMode(m);
+    setMode(m: typeof mode) {
+      if (mode === m) return;
+      mode = m;
+      hips.rotation.y = mode === 'sit' ? 0 : .38;
+      ink.depthWrite = mode === 'sit';
+      suit.uniforms.cutoff.value = mode === 'sit' ? .52 : 0;
+      hands.forEach((h) => (h.visible = m === 'sit'));
     },
   };
 }
@@ -388,70 +423,65 @@ export function makeArtemis(withTrail = true): Animated & { trail?: THREE.Object
 }
 
 /* ============================== dino chicken nugget ============================== */
-let _crumb: THREE.Texture | null = null;
+let _crumb: THREE.MeshStandardMaterial | null = null;
+const nuggetForms: THREE.BufferGeometry[] = [];
 export function nuggetGeometry(kind = 0) {
   const s = new THREE.Shape();
+  // Trace the outside in one pass, from the chest up and around to the feet.
+  s.moveTo(-.44, -.16);
   if (kind === 0) {
-    // long-neck sauropod
-    s.moveTo(-0.62, 0.02);
-    s.bezierCurveTo(-0.66, 0.16, -0.5, 0.2, -0.42, 0.18);
-    s.bezierCurveTo(-0.34, 0.26, -0.3, 0.46, -0.32, 0.62);
-    s.bezierCurveTo(-0.34, 0.74, -0.22, 0.8, -0.14, 0.74);
-    s.bezierCurveTo(-0.08, 0.7, -0.1, 0.62, -0.18, 0.6);
-    s.bezierCurveTo(-0.16, 0.44, -0.12, 0.32, -0.04, 0.3);
-    s.bezierCurveTo(0.18, 0.36, 0.38, 0.3, 0.48, 0.18);
-    s.bezierCurveTo(0.6, 0.1, 0.78, 0.06, 0.9, 0.12);
-    s.bezierCurveTo(0.8, 0.0, 0.6, -0.02, 0.44, 0.0);
-    s.lineTo(0.44, -0.18);
-    s.lineTo(0.3, -0.18);
-    s.lineTo(0.3, -0.04);
-    s.lineTo(-0.2, -0.04);
-    s.lineTo(-0.2, -0.18);
-    s.lineTo(-0.34, -0.18);
-    s.lineTo(-0.34, 0.0);
-    s.bezierCurveTo(-0.46, 0.0, -0.58, -0.04, -0.62, 0.02);
+    // Brontosaurus: high snout, narrow neck, then a dip before the rounded back.
+    s.bezierCurveTo(-.45, .16, -.54, .22, -.53, .56);
+    s.quadraticCurveTo(-.54, .625, -.67, .6);
+    s.bezierCurveTo(-.84, .59, -.82, .8, -.64, .835);
+    s.bezierCurveTo(-.34, .91, -.34, .72, -.285, .48);
+    s.bezierCurveTo(-.23, .245, -.18, .43, .04, .42);
+    s.bezierCurveTo(.23, .42, .28, .32, .4, .255);
   } else {
-    // stubby rex
-    s.moveTo(-0.5, -0.2);
-    s.lineTo(-0.38, -0.2);
-    s.lineTo(-0.34, 0.0);
-    s.bezierCurveTo(-0.5, 0.06, -0.72, 0.0, -0.84, 0.06);
-    s.bezierCurveTo(-0.7, 0.16, -0.46, 0.26, -0.26, 0.34);
-    s.bezierCurveTo(-0.22, 0.5, -0.1, 0.62, 0.08, 0.64);
-    s.bezierCurveTo(0.24, 0.66, 0.34, 0.6, 0.36, 0.52);
-    s.lineTo(0.2, 0.46);
-    s.bezierCurveTo(0.14, 0.4, 0.2, 0.36, 0.24, 0.32);
-    s.bezierCurveTo(0.2, 0.2, 0.18, 0.06, 0.1, 0.0);
-    s.lineTo(0.12, -0.2);
-    s.lineTo(-0.02, -0.2);
-    s.lineTo(-0.06, -0.02);
-    s.bezierCurveTo(-0.2, -0.02, -0.3, -0.06, -0.38, -0.04);
-    s.lineTo(-0.5, -0.2);
+    // Stegosaurus with a low head and four rounded plates.
+    s.bezierCurveTo(-.43, .19, -.75, -.045, -.78, .15);
+    s.bezierCurveTo(-.81, .345, -.53, .246, -.445, .34);
+    s.quadraticCurveTo(-.435, .65, -.25, .46);
+    s.quadraticCurveTo(-.15, .83, -.025, .49);
+    s.quadraticCurveTo(.12, .795, .185, .43);
+    s.quadraticCurveTo(.405, .6, .4, .255);
   }
+  s.bezierCurveTo(.57, .16, .69, .25, .796, .31);
+  s.bezierCurveTo(.93, .36, .75, .04, .42, .038);
+  s.bezierCurveTo(.32, .036, .45, -.25, .32, -.25);
+  s.lineTo(.205, -.25);
+  s.bezierCurveTo(.087, -.25, .18, .01, .065, -.01);
+  s.quadraticCurveTo(-.025, -.035, -.13, -.01);
+  s.bezierCurveTo(-.23, .009, -.14, -.25, -.26, -.25);
+  s.lineTo(-.37, -.25);
+  s.quadraticCurveTo(-.44, -.25, -.44, -.16);
   const geo = new THREE.ExtrudeGeometry(s, {
-    depth: 0.12,
-    bevelEnabled: true,
-    bevelThickness: 0.06,
-    bevelSize: 0.05,
-    bevelSegments: 5,
-    curveSegments: 18,
+    depth: .075, bevelThickness: .085, bevelSize: .041, bevelSegments: 7, curveSegments: 12,
   });
   geo.center();
-  return geo;
+  // Slightly uneven crust, continuous across the bevel's UV seams.
+  const p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    p.setXYZ(i, x + .006 * Math.sin(40 * y + z * 9), y + .005 * Math.cos(61 * x), z + .006 * Math.sin(34 * x - 42 * y));
+  }
+  geo.deleteAttribute('normal');
+  const smooth = mergeVertices(geo);
+  smooth.computeVertexNormals();
+  return smooth;
 }
 
 export function nuggetMaterial() {
-  _crumb ??= noiseTexture(256, 21, 3);
-  const crumb = _crumb.clone();
-  crumb.repeat.set(3, 3);
-  crumb.needsUpdate = true;
-  return std('#d99035', { roughness: .82, bumpMap: crumb, bumpScale: .09, emissive: '#3a1c05', emissiveIntensity: .25 });
+  if (!_crumb) {
+    const map = breadingTexture();
+    _crumb = std('#ffffff', { map, roughness: .94, bumpMap: map, bumpScale: .055 });
+  }
+  return _crumb;
 }
 
 export function makeNugget(kind = 0): Animated {
-  const g = new THREE.Group();
-  g.add(mesh(nuggetGeometry(kind), nuggetMaterial()));
-  return { object: g };
+  nuggetForms[kind] ??= nuggetGeometry(kind);
+  return { object: mesh(nuggetForms[kind], nuggetMaterial()) };
 }
 
 /* ============================== prismatic ether crystal ============================== */

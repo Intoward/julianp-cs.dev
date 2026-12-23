@@ -335,7 +335,142 @@ function drawWhiteboardDoodles(ctx: CanvasRenderingContext2D, serif: string) {
   }
 }
 
-/* ---------------- monitor: scrolling code + a training curve ---------------- */
+/* ---------------- wavy, tufted Y2K checkerboard with starbursts ---------------- */
+export function rugTexture() {
+  const [c, ctx] = canvas(768, 768);
+  const r = rng(97);
+  ctx.translate(384, 384);
+  ctx.scale(275, -275);
+  // Warp a square grid around the central chessboard.
+  const point = (x: number, y: number) => [x + .096 * Math.sin(5 * y + x), y + .1 * Math.cos(5.6 * x - y)] as const;
+  ctx.fillStyle = '#ffeac9';
+  ctx.fillRect(-2, -2, 4, 4);
+  ctx.fillStyle = '#412962';
+  for (let i = -6; i < 6; i++) {
+    for (let j = -6; j < 6; j++) {
+      if ((i + j) % 2) continue;
+      ctx.beginPath();
+      for (let k = 0; k <= 48; k++) {
+        const x = i + Math.max(0, Math.min(1, k / 12, 3 - k / 12));
+        const y = j + Math.max(0, Math.min(1, k / 12 - 1, 4 - k / 12));
+        ctx.lineTo(...point(x * .26, y * .26));
+      }
+      ctx.fill();
+    }
+  }
+  // Outlined waves follow the actual cut edge of the rug.
+  for (const [inset, width, color] of [[.104, .245, '#311844'], [.108, .174, '#ef79bd'], [.02, .05, '#b491ff']] as const) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    for (let i = 0; i <= 240; i++) {
+      const a = i * Math.PI / 120, rad = 1.26 - inset + .078 * Math.cos(12 * a);
+      ctx.lineTo(rad * Math.cos(a), rad * Math.sin(a));
+    }
+    ctx.stroke();
+  }
+  for (let i = 0; i < 12; i++) {
+    ctx.save();
+    ctx.rotate(i * Math.PI / 6);
+    ctx.translate(1.085, 0);
+    ctx.scale(i % 2 ? .13 : .235, i % 2 ? .09 : .15);
+    ctx.beginPath();
+    ctx.moveTo(-1, 0);
+    ctx.quadraticCurveTo(-.16, .08, 0, 1);
+    ctx.quadraticCurveTo(.16, .08, 1, 0);
+    ctx.quadraticCurveTo(.16, -.08, 0, -1);
+    ctx.quadraticCurveTo(-.16, -.08, -1, 0);
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = .23;
+    ctx.strokeStyle = '#301341';
+    ctx.stroke();
+    ctx.fillStyle = i % 2 ? '#fffbdd' : '#ffcb46';
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.resetTransform();
+  const img = ctx.getImageData(0, 0, 768, 768);
+  for (let i = 0; i < img.data.length; i += 4) {
+    const grain = r() * 32 - 16;
+    for (let j = 0; j < 3; j++) img.data[i + j] += grain;
+  }
+  ctx.putImageData(img, 0, 0);
+  const map = tex(c);
+  // ExtrudeGeometry uses local metres for cap UVs.
+  map.offset.set(.5, .5);
+  map.repeat.setScalar(275 / 768);
+  return map;
+}
+
+/* ---------------- monitor: editor, sunset drive and orbital simulation ---------------- */
+function sunsetDrive(ctx: CanvasRenderingContext2D, t: number) {
+  const sky = ctx.createLinearGradient(0, 0, 0, 201);
+  sky.addColorStop(0, '#160c4d');
+  sky.addColorStop(.62, '#ad42cf');
+  sky.addColorStop(1, '#ff6372');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, 512, 201);
+  const sun = ctx.createLinearGradient(0, 41, 0, 195);
+  sun.addColorStop(0, '#fffdb8');
+  sun.addColorStop(1, '#ff7c25');
+  ctx.fillStyle = sun;
+  ctx.beginPath();
+  ctx.arc(256, 133 + 9 * Math.sin(t), 81, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = sky;
+  for (let i = 0; i < 6; i++) ctx.fillRect(0, 118 + 14 * i, 512, 3 + i);
+  ctx.fillStyle = '#240d48';
+  ctx.beginPath();
+  ctx.moveTo(0, 201);
+  for (let x = 0; x <= 512; x += 16) {
+    ctx.lineTo(x, 200 - Math.abs(x - 256) * (.31 + .11 * Math.sin(x * .055 + t) + .09 * Math.cos(x * .15)));
+  }
+  ctx.lineTo(512, 201);
+  ctx.fill();
+  ctx.fillRect(0, 200, 512, 120);
+  ctx.strokeStyle = '#fc70ef';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  for (let i = -8; i <= 8; i++) {
+    ctx.moveTo(256 + 22 * i, 200);
+    ctx.lineTo(256 + 110 * i + 40 * Math.sin(t), 320);
+  }
+  for (let i = 0; i < 7; i++) {
+    const y = 200 + 120 * ((i + (t * 2 % 1)) / 7) ** 2;
+    ctx.moveTo(0, y);
+    ctx.lineTo(512, y);
+  }
+  ctx.stroke();
+}
+
+function orbits(ctx: CanvasRenderingContext2D, t: number) {
+  ctx.save();
+  ctx.translate(256, 160);
+  ctx.rotate(-.35);
+  const glow = ctx.createRadialGradient(0, 0, 25, 0, 0, 180);
+  glow.addColorStop(0, '#4b5bfa');
+  glow.addColorStop(1, '#05142e');
+  ctx.fillStyle = glow;
+  ctx.fillRect(-330, -330, 660, 660);
+  for (let i = 0; i < 3; i++) {
+    const a = t * (1.7 - .38 * i) + 2 * i, radius = 115 + 55 * i;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, radius, radius * .54, 0, 0, 2 * Math.PI);
+    ctx.strokeStyle = '#70e7ff';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(Math.cos(a) * radius, Math.sin(a) * radius * .54, 11 + i * 2, 0, 2 * Math.PI);
+    ctx.fillStyle = ['#fd8fcc', '#6affcd', '#ffad4a'][i];
+    ctx.fill();
+  }
+  ctx.fillStyle = '#ffeca9';
+  ctx.beginPath();
+  ctx.arc(0, 0, 43, 0, 2 * Math.PI);
+  ctx.fill();
+  ctx.restore();
+}
+
 export function makeScreen() {
   const W = 512;
   const H = 320;
@@ -369,9 +504,7 @@ export function makeScreen() {
   let typed = 0;
   let last = 0;
 
-  const draw = (time: number) => {
-    if (time - last < 1 / 18) return;
-    last = time;
+  const editor = (time: number) => {
     typed += 1;
     const g = ctx.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, '#11131c');
@@ -432,6 +565,22 @@ export function makeScreen() {
       ctx.fillStyle = ctx.strokeStyle;
       ctx.font = '9px "JetBrains Mono Variable", monospace';
       ctx.fillText(i % 2 ? 'ACP .97' : 'tgt .91', bx, by - 3);
+    }
+  };
+  const draw = (time: number) => {
+    if (time - last < 1 / 18) return;
+    last = time;
+    const phase = time % 21;
+    ctx.save();
+    if (phase < 9) editor(time);
+    else if (phase < 15) sunsetDrive(ctx, time);
+    else orbits(ctx, time);
+    ctx.restore();
+    // A brief dip in brightness between screens.
+    const fade = Math.min(phase, Math.abs(phase - 9), Math.abs(phase - 15), 21 - phase);
+    if (fade < .22) {
+      ctx.fillStyle = `rgba(10,11,30,${1 - fade / .22})`;
+      ctx.fillRect(0, 0, W, H);
     }
     t.needsUpdate = true;
   };
@@ -502,6 +651,30 @@ export function noiseTexture(size = 256, seed = 11, scale = 1) {
   ctx.putImageData(img, 0, 0);
   const t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+
+/** Baked flecks of pale breading and darker toasted crumbs at two scales. */
+export function breadingTexture() {
+  const t = noiseTexture(256, 21, 2.6);
+  const ctx = t.image.getContext('2d')!;
+  const img = ctx.getImageData(0, 0, 256, 256);
+  const r = rng(87);
+  for (let i = 0; i < img.data.length; i += 4) {
+    const v = img.data[i] / 255 + (r() - .5) * .32;
+    img.data[i] = 133 + 174 * v;
+    img.data[i + 1] = 47 + 177 * v;
+    img.data[i + 2] = 6 + 65 * v;
+  }
+  ctx.putImageData(img, 0, 0);
+  for (let i = 0; i < 3600; i++) {
+    ctx.fillStyle = r() < .5 ? '#ffdb85bb' : '#8e39077a';
+    ctx.beginPath();
+    ctx.ellipse(r() * 256, r() * 256, .5 + r() * 1.9, .45 + r(), r() * Math.PI, 0, 2 * Math.PI);
+    ctx.fill();
+  }
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.repeat.setScalar(1.45);
   return t;
 }
 
