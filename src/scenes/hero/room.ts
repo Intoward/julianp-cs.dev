@@ -42,7 +42,7 @@ export function buildRoom(opts: { venus?: THREE.Object3D | null }) {
   /* ---------------- shell ---------------- */
   const shell = new THREE.Group();
   const floorMat = std('#6b4a35', { roughness: 0.55 });
-  const wallMat = std('#e9dccb', { roughness: 0.92 });
+  const wallMat = std('#b6adc4', { roughness: 0.92 });
   const trimMat = std('#d8c7b2', { roughness: 0.8 });
   const slabMat = std('#2a1f1a', { roughness: 0.9 });
 
@@ -132,7 +132,7 @@ export function buildRoom(opts: { venus?: THREE.Object3D | null }) {
   const bulb = mk(new THREE.SphereGeometry(0.03, 12, 8), new THREE.MeshBasicMaterial({ color: '#ffd59a' }), false);
   bulb.position.set(0.2, 0.46, 0);
   lamp.add(bulb);
-  const lampLight = new THREE.PointLight('#ffb867', 2.4, 3.5, 1.6);
+  const lampLight = new THREE.PointLight('#ffab55', 1.65, 3.5, 1.6);
   lampLight.position.set(0.25, 0.4, 0);
   lampLight.castShadow = false;
   lamp.add(lampLight);
@@ -435,27 +435,31 @@ export function buildRoom(opts: { venus?: THREE.Object3D | null }) {
   const fshade = mk(new THREE.CylinderGeometry(0.16, 0.24, 0.3, 32, 1, true), std('#f3e3c7', { side: THREE.DoubleSide, emissive: '#ffcf8a', emissiveIntensity: 0.45, roughness: 1 }), false);
   fshade.position.y = 1.72;
   floorLamp.add(fshade);
-  const flLight = new THREE.PointLight('#ffbf72', 2.2, 4.5, 1.5);
+  const flLight = new THREE.PointLight('#ffb45c', 1.85, 4.5, 1.5);
   flLight.position.y = 1.6;
   floorLamp.add(flLight);
   place(floorLamp, -2.55, 0, 0.1);
   addR(floorLamp, 0.6);
 
   // fairy lights along the top of the back wall
-  const bulbs = new THREE.InstancedMesh(new THREE.SphereGeometry(0.025, 8, 6), new THREE.MeshBasicMaterial({ color: '#ffd9a0', toneMapped: false }), 28);
+  const bulbs = new THREE.InstancedMesh(new THREE.SphereGeometry(.029, 12, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffc379').multiplyScalar(4) }), 28);
+  const cord: THREE.Vector3[] = [];
   const tmp = new THREE.Object3D();
   for (let i = 0; i < 28; i++) {
     const k = i / 27;
     tmp.position.set(-2.9 + k * 5.8, 3.3 - Math.sin(k * Math.PI * 4) ** 2 * 0.12, -2.95);
+    cord.push(tmp.position.clone());
     tmp.updateMatrix();
     bulbs.setMatrixAt(i, tmp.matrix);
   }
-  addR(bulbs, 0.66);
+  const string = new THREE.Group();
+  string.add(bulbs, mk(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(cord), 96, .006, 6), std('#5a4655'), false));
+  addR(string, 0.66);
 
   /* ---------------- room-wide light ---------------- */
-  const hemi = new THREE.HemisphereLight('#ffe3c4', '#2a1a14', 0.55);
+  const hemi = new THREE.HemisphereLight('#a3abff', '#442341', .45);
   room.add(hemi);
-  const key = new THREE.DirectionalLight('#ffd7a8', 1.6);
+  const key = new THREE.DirectionalLight('#ffdebf', .95);
   key.position.set(4, 7, 5);
   key.target.position.set(0, 0, -1);
   key.castShadow = true;

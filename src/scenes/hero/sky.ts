@@ -19,6 +19,7 @@ export function makeSkyMaterial(steps: number) {
       uCamPos: { value: new THREE.Vector3(0, 1, 20) },
       uCamRot: { value: new THREE.Matrix3() },
       uFov: { value: 1 },
+      uLift: { value: 0 },
       uHole: { value: 1 },
       uTear: { value: 0 },
       uTunnel: { value: 0 },
@@ -34,7 +35,7 @@ export function makeSkyMaterial(steps: number) {
       precision highp float;
       varying vec2 vUv;
       uniform vec2 uRes;
-      uniform float uTime, uFov, uHole, uTear, uTunnel, uFlow, uWarm, uFade;
+      uniform float uTime, uFov, uLift, uHole, uTear, uTunnel, uFlow, uWarm, uFade;
       uniform vec3 uCamPos;
       uniform mat3 uCamRot;
 
@@ -60,14 +61,16 @@ export function makeSkyMaterial(steps: number) {
           vec3 p = d * sc; vec3 id = floor(p); vec3 f = fract(p) - 0.5;
           float h = hash13(id + float(l) * 7.0);
           if (h > 0.965) {
-            float s = smoothstep(0.09, 0.0, length(f + (vec3(hash13(id+1.), hash13(id+2.), hash13(id+3.)) - 0.5) * 0.6));
+            float s = 1.0 - smoothstep(0.0, 0.155, length(f + (vec3(hash13(id+1.), hash13(id+2.), hash13(id+3.)) - 0.5) * 0.6));
             vec3 tint = mix(vec3(1.0, 0.85, 0.7), vec3(0.75, 0.85, 1.0), hash13(id + 5.0));
             col += tint * s * (0.6 + 2.0 * (h - 0.965) / 0.035) * (l == 0 ? 1.0 : 0.6);
           }
         }
-        // a very faint warm galactic band
-        float band = exp(-pow(d.y * 3.0 + d.x * 0.6, 2.0) * 4.0) * fbm(d * 6.0);
-        col += vec3(0.25, 0.14, 0.08) * band * 0.35;
+        float dust = fbm(d * 6.0);
+        float lat = d.y * 3.0 + d.x * 0.6 + dust - .5;
+        float band = exp(-lat * lat * 3.0) * dust * dust;
+        col += mix(vec3(.026,.045,.13),vec3(.24,.085,.043),dust) * band;
+        col += vec3(.006,.009,.029)*dust;
         return col;
       }
 
@@ -88,15 +91,16 @@ export function makeSkyMaterial(steps: number) {
         float omega = 0.9 / pow(r, 1.5);
         vec3 q = vec3(cos(ang - uTime * omega * 6.0) * r, sin(ang - uTime * omega * 6.0) * r, 0.0);
         float n = fbm(vec3(q.xy * 0.55, r * 0.9));
-        float streak = fbm(vec3(r * 3.2, ang * 2.0 - uTime * omega * 6.0, 1.7));
-        float dens = smoothstep(0.0, 0.06, t) * (1.0 - smoothstep(0.45, 1.0, t)) * pow(0.25 + 0.95 * n, 1.6) * (0.45 + 0.8 * streak);
+        float streak = fbm(vec3(r * 4.5 + n, q.xy * .24));
+        float dens = smoothstep(0.0, 0.045, t) * (1.0 - smoothstep(0.36, 1.0, t))
+          * (.42 + .56*n) * (.42 + 1.28*streak);
         // relativistic beaming: disk orbits counter-clockwise about +y
         vec3 vdisk = normalize(vec3(-p.z, 0.0, p.x)) * sqrt(0.5 / r);
         float beta = length(vdisk);
         float gamma = 1.0 / sqrt(1.0 - beta * beta);
         float D = 1.0 / (gamma * (1.0 - dot(vdisk, -rayDir)));
         float I = pow(D, 3.0) * (1.6 / pow(r / rin, 1.4));
-        vec3 col = diskColor(clamp(t * 1.15 - (D - 1.0) * 0.3, 0.0, 1.0)) * I * dens * 0.95;
+        vec3 col = diskColor(clamp(t * 1.35 + .11 - (D - 1.0) * .24, 0.0, 1.0)) * I * dens * 1.32;
         return vec4(col, clamp(dens * 1.4, 0.0, 1.0));
       }
 
@@ -126,6 +130,9 @@ export function makeSkyMaterial(steps: number) {
         }
         if (!captured) col += (1.0 - alpha) * stars(normalize(vel));
         // photon-ring glow hugging the shadow
+        float edge = abs(sqrt(h2) - 2.598);
+        col += vec3(1.,.59,.26) * (1.3*exp(-edge*65.) + .095*exp(-edge*8.))
+          * (1.0-alpha) * smoothstep(3.,8.,length(uCamPos));
         return col;
       }
 
@@ -140,33 +147,38 @@ export function makeSkyMaterial(steps: number) {
         return mix(c3, c0, smoothstep(3.0, 4.0, t));
       }
       vec3 tunnel(vec2 uv, float warm) {
+        // Map distance logarithmically so the distant folds stay legible.
+        uv -= vec2(.12*sin(uFlow*.37),.065*cos(uFlow*.49)) * exp(-3.*length(uv));
         float r = length(uv);
-        float a = atan(uv.y, uv.x);
-        float depth = 0.42 / max(r, 0.02) + uFlow;
-        vec3 pc = vec3(cos(a) * 1.6, sin(a) * 1.6, depth);
-        vec3 w = vec3(fbm(pc + vec3(0.0, 0.0, uTime * 0.05)), fbm(pc + vec3(5.2, 1.3, 2.8)), 0.0);
-        float n = fbm(pc * vec3(1.0, 1.0, 1.4) + w * 2.2);
-        float n2 = fbm(pc * 2.6 + vec3(w.yx, 0.0) * 1.5 + 3.0);
-        // thin luminous filaments: iso-contours of the domain-warped noise
-        float c1 = abs(fract(n * 4.0) - 0.5);
-        float c2 = abs(fract(n2 * 5.0 + 0.3) - 0.5);
-        float ridge = exp(-c1 * c1 * 130.0);
-        float ridge2 = exp(-c2 * c2 * 300.0);
-        float hue = n * 1.3 + depth * 0.035 + uTime * 0.015;
-        vec3 deep = mix(vec3(0.008, 0.005, 0.03), vec3(0.06, 0.018, 0.1), smoothstep(0.3, 0.7, n));
-        vec3 col = deep;
-        col += pal(hue) * pow(smoothstep(0.42, 0.82, n), 1.6) * 0.42;
-        col += pal(hue + 0.35) * ridge * 0.6 * smoothstep(0.25, 0.6, n);
-        col += pal(hue + 0.7) * ridge2 * 0.45;
-        float ribs = pow(abs(sin(depth * 3.1 + n * 4.0)), 30.0);
-        col += pal(depth * 0.2 + 0.3) * ribs * 0.22;
-        float streak = pow(fbm(vec3(a * 9.0, depth * 0.25, 0.0)), 5.0);
-        col += vec3(0.85, 0.9, 1.0) * streak * 0.3;
-        col *= 0.3 + 0.7 * smoothstep(1.5, 0.15, r);
-        float core = exp(-r * 11.0);
-        col += vec3(1.0, 0.93, 0.96) * core * 1.4;
-        vec3 warmCol = mix(vec3(0.05, 0.03, 0.022), vec3(0.9, 0.55, 0.26), core * 0.9 + n * 0.08);
-        return mix(col, warmCol, warm);
+        float z = -log(max(.032,r));
+        float a = atan(uv.y, uv.x + .00001);
+        float flow = z + uFlow;
+        float twist = a + .86*z + .17*sin(flow*2.) + .12*uTime;
+        vec2 orbit = vec2(cos(twist),sin(twist));
+        vec3 p = vec3(orbit*2.2, flow*1.45);
+        float cloud = fbm(p);
+        float grain = fbm(p*3.8 + cloud*3.);
+        float wave = 7.*flow + 2.*a + 3.8*cloud + .75*grain;
+        float fold = .5+.5*cos(wave);
+        float silk = fbm(vec3(orbit*16.,flow*.85)+cloud*2.);
+        float light = pow(fold,3.) * (.2 + 2.*grain*grain) + .25*cloud;
+        float crest = exp(-abs(1.-fold)*90.) * smoothstep(.36,.77,grain);
+        vec3 tint = mix(vec3(.23,.055,.95), vec3(.018,.55,1.), smoothstep(-.6,.8,orbit.x));
+        tint = mix(tint,vec3(1.,.09,.45), smoothstep(.48,.79,cloud));
+        vec3 col = vec3(.004,.003,.023) + tint*(light*(.075+1.75*pow(silk,3.)) + .66*crest);
+        col += vec3(.52,.67,1.)*crest*grain;
+        // Sparse streaks travel outwards along the walls, wrapping at ±π.
+        vec2 grid = vec2((a/TAU+.5)*176.,flow*3.);
+        grid.y += hash12(vec2(floor(grid.x),3.));
+        vec2 cell = floor(grid);
+        vec2 delta = fract(grid)-.5;
+        float seed = hash12(cell);
+        delta.x += (seed-.5)*.68;
+        col += vec3(.65,.81,1.) * step(.76,seed)*exp(-dot(delta*vec2(165.,55.),delta))*.86;
+        float core = exp(-r*13.);
+        col *= smoothstep(.04,.18,r)*(1.-.68*smoothstep(.42,1.,r));
+        col += vec3(.12,.27,.74)*core + vec3(.79,.9,1.)*exp(-r*r*850.)*1.45;
+        return mix(col,vec3(.045,.022,.018)+vec3(.95,.42,.18)*core,warm);
       }
 
       /* ---------------- voronoi for the tear ---------------- */
@@ -199,9 +211,13 @@ export function makeSkyMaterial(steps: number) {
         vec3 col = vec3(0.0);
 
         vec3 base = vec3(0.0);
-        if (uHole > 0.001) base = blackHole(uv) * uHole;
+        if (uHole > 0.001) base = blackHole(uv - vec2(0.,uLift)) * uHole;
 
-        if (uTear > 0.001 || uTunnel > 0.001) {
+        if (uWarm >= 1.) {
+          col = roomBackdrop(uv);
+        } else if (uTunnel >= 1.) {
+          col = tunnel(uv, uWarm);
+        } else if (uTear > 0.001 || uTunnel > 0.001) {
           vec2 tuv = uv;
           // shards: open outward from the centre, each with its own delay
           vec2 wuv = uv * 5.0 + 7.0 + vec2(fbm(vec3(uv * 3.0, 1.0)), fbm(vec3(uv * 3.0, 9.0))) * 1.1;

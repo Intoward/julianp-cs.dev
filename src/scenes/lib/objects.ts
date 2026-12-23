@@ -49,41 +49,73 @@ export function makeRook(color: THREE.ColorRepresentation = '#e8e3d9'): Animated
 }
 
 /* ============================== crewmate (original homage) ============================== */
-export function makeCrewmate(color: THREE.ColorRepresentation = '#d7263d') {
+export function makeCrewmate(color: THREE.ColorRepresentation = '#df1029') {
   const root = new THREE.Group();
   const body = new THREE.Group();
   root.add(body);
-  const suit = phys(color, { roughness: 0.45, clearcoat: 0.35, clearcoatRoughness: 0.4 });
-  const shade = phys(new THREE.Color(color).multiplyScalar(0.62), { roughness: 0.5 });
+  const suit = phys(color, { roughness: .34, clearcoat: .5, clearcoatRoughness: .27 });
+  const shade = phys(new THREE.Color(color).multiplyScalar(.36), { roughness: .48 });
+  const seal = std('#180f24', {roughness: .38});
 
-  const torso = mesh(new THREE.CapsuleGeometry(0.5, 0.52, 12, 32), suit);
-  torso.scale.set(1, 1, 0.9);
-  torso.position.y = 1.02;
+  const torso = mesh(new THREE.CapsuleGeometry(.52, .45, 24, 64), suit);
+  torso.scale.set(1, 1, .91);
+  torso.position.y = 1.045;
   body.add(torso);
 
-  const visor = mesh(
-    new THREE.SphereGeometry(0.5, 40, 24),
-    phys('#9ed8f5', { roughness: 0.06, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.6 }),
-  );
-  visor.scale.set(0.62, 0.38, 0.36);
-  visor.position.set(0.1, 1.26, 0.33);
-  body.add(visor);
-  const glint = mesh(new THREE.SphereGeometry(0.06, 16, 12), new THREE.MeshBasicMaterial({ color: '#ffffff' }), false);
-  glint.scale.set(1.6, 0.6, 0.4);
-  glint.position.set(0.22, 1.36, 0.5);
-  body.add(glint);
+  // A continuous domed lens and recessed gasket following the helmet's curve.
+  const lens = new THREE.SphereGeometry(1, 80, 48);
+  const points = lens.attributes.position;
+  const colors = new Float32Array(points.count * 3);
+  const round = (v: number) => Math.sign(v) * Math.abs(v) ** .76;
+  const tint = new THREE.Color();
+  const sky = new THREE.Color('#87ebff');
+  for (let i = 0; i < points.count; i++) {
+    const x = round(points.getX(i)), y = round(points.getY(i));
+    points.setXYZ(i, x, y, round(points.getZ(i)) - .58*x*x);
+    tint.set('#072039').lerp(sky, THREE.MathUtils.smoothstep(y, -.68, .65));
+    tint.multiplyScalar(1 - .54*x*x).toArray(colors, i*3);
+  }
+  lens.computeVertexNormals();
+  lens.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  const rim = mesh(lens, seal);
+  rim.position.set(0, 1.235, .46);
+  rim.scale.set(.472, .28, .185);
+  const visor = mesh(lens, phys('#ffffff', {
+    vertexColors: true, roughness: .16, metalness: .36, clearcoat: 1, clearcoatRoughness: .09,
+  }));
+  visor.position.set(0, 1.24, .505);
+  visor.scale.set(.447, .25, .215);
+  body.add(rim, visor);
+  const reflection = new THREE.MeshBasicMaterial({color:'#efffff'});
+  for (const [x,y,z,w] of [[-.12,1.36,.683,.117],[.045,1.37,.696,.03]]) {
+    const glint = mesh(new THREE.SphereGeometry(1, 32, 16), reflection, false);
+    glint.scale.set(w,.025,.012);
+    glint.rotation.set(-.41,-.23,.1);
+    glint.position.set(x,y,z);
+    body.add(glint);
+  }
 
-  const pack = mesh(new RoundedBoxGeometry(0.66, 0.72, 0.34, 4, 0.12), shade);
-  pack.position.set(0, 0.98, -0.5);
-  body.add(pack);
+  const pack = mesh(new RoundedBoxGeometry(.71,.82,.38,7,.145), suit);
+  pack.position.set(0, .965, -.526);
+  const seam = mesh(new RoundedBoxGeometry(.72,.83,.16,6,.078), shade);
+  seam.position.set(0,.965,-.515);
+  body.add(pack,seam);
+  for (let i = 0; i < 3; i++) {
+    const vent = mesh(new RoundedBoxGeometry(.32,.03,.025,3,.012), shade);
+    vent.position.set(0,.81+i*.077,-.71);
+    body.add(vent);
+  }
 
   const legs: THREE.Group[] = [];
   for (const side of [-1, 1]) {
     const hip = new THREE.Group();
     hip.position.set(side * 0.24, 0.62, 0);
-    const leg = mesh(new THREE.CapsuleGeometry(0.2, 0.26, 8, 20), suit);
-    leg.position.y = -0.3;
-    hip.add(leg);
+    const leg = mesh(new THREE.CapsuleGeometry(.213,.257,16,36), suit);
+    leg.position.y = -.27;
+    leg.scale.z = 1.34;
+    const sole = mesh(new RoundedBoxGeometry(.394,.14,.52,6,.07), shade);
+    sole.position.set(0,-.546,.024);
+    hip.add(leg,sole);
     root.add(hip);
     legs.push(hip);
   }
@@ -144,7 +176,7 @@ export function makeOrange(withLeaves = true): Animated {
   peel.needsUpdate = true;
   const fruit = mesh(
     new THREE.SphereGeometry(0.5, 64, 48),
-    phys('#f5861f', { roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.5, bumpMap: peel, bumpScale: 2.2, sheen: 0.4, sheenColor: new THREE.Color('#ffb86b') }),
+    phys('#ff7810', { roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.5, bumpMap: peel, bumpScale: .025, sheen: 0.4, sheenColor: new THREE.Color('#ffb86b') }),
   );
   fruit.scale.set(1, 0.94, 1);
   g.add(fruit);
@@ -243,6 +275,11 @@ export function makeArtemis(withTrail = true): Animated & { trail?: THREE.Object
     const band = mesh(new THREE.CylinderGeometry(0.0195, 0.0195, 0.012, seg), dark);
     band.position.y = 0.13;
     b.add(band);
+    for (let i = 1; i <= 4; i++) {
+      const joint = mesh(new THREE.CylinderGeometry(.0196,.0196,.004,seg), steel);
+      joint.position.y = .055 + i * .098;
+      b.add(joint);
+    }
     const noz = mesh(new THREE.CylinderGeometry(0.01, 0.017, 0.03, 16, 1, true), dark);
     noz.position.y = 0.017;
     b.add(noz);
@@ -281,7 +318,7 @@ export function makeArtemis(withTrail = true): Animated & { trail?: THREE.Object
   let trailMat: THREE.ShaderMaterial | undefined;
   if (withTrail) {
     const geo = new THREE.PlaneGeometry(0.2, 3.2, 1, 96);
-    geo.translate(0, -1.6 - 0.02, 0);
+    geo.translate(0, -1.6, 0);
     trailMat = new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: false,
@@ -295,9 +332,7 @@ export function makeArtemis(withTrail = true): Animated & { trail?: THREE.Object
           vUv = uv;
           vec3 p = position;
           float along = 1.0 - uv.y;               // 0 at nozzle → 1 at tail
-          float q = floor(along * 24.0) / 24.0;   // stepped, 8-bit wave
-          p.x += sin(q * 18.0 - uTime * 7.0) * 0.06 * along;
-          p.x *= 1.0 + along * 1.8;                 // trail fans out
+          p.x *= .72 + along * 1.8;
           gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
         }`,
       fragmentShader: /* glsl */ `
@@ -318,9 +353,8 @@ export function makeArtemis(withTrail = true): Animated & { trail?: THREE.Object
           // white-hot core right at the nozzle
           col = mix(vec3(1.0, 0.97, 0.88), col, smoothstep(0.0, 0.12, along));
           float a = (1.0 - smoothstep(0.35, 1.0, along)) * uThrust;
-          // retro sparkle gaps
-          float blk = step(0.86, fract(sin(floor(along * 40.0 - uTime * 6.0) * 91.7 + i * 13.1) * 4375.5));
-          a *= 1.0 - blk * 0.6 * smoothstep(0.2, 0.5, along);
+          a *= smoothstep(0.,.14,min(vUv.x,1.-vUv.x));
+          a *= .92 + .08*sin(along*48.-uTime*7.);
           gl_FragColor = vec4(col * 1.35, a);
         }`,
     });
@@ -336,6 +370,7 @@ export function makeArtemis(withTrail = true): Animated & { trail?: THREE.Object
     setThrust(x: number) {
       flame.visible = x > 0.01;
       flame.scale.setScalar(0.6 + x * 0.4);
+      flame.position.y = -.11 * flame.scale.y;
       if (trailMat) trailMat.uniforms.uThrust.value = x;
       if (trail) trail.visible = x > 0.01;
     },
@@ -410,7 +445,7 @@ export function nuggetMaterial() {
   const crumb = _crumb.clone();
   crumb.repeat.set(3, 3);
   crumb.needsUpdate = true;
-  return std('#c98a35', { roughness: 0.82, bumpMap: crumb, bumpScale: 3.5, emissive: '#3a1c05', emissiveIntensity: 0.25 });
+  return std('#d99035', { roughness: .82, bumpMap: crumb, bumpScale: .09, emissive: '#3a1c05', emissiveIntensity: .25 });
 }
 
 export function makeNugget(kind = 0): Animated {

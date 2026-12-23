@@ -363,6 +363,14 @@ const trajectory = 'M1160,786 C1166,600 1210,430 1300,300 S1520,70 1720,-80';
   const plumes = Array.from(sec.querySelectorAll<SVGPathElement>('.plume'));
   const rocket = sec.querySelector<SVGGElement>('.rocket')!;
   const cloud = sec.querySelector<SVGEllipseElement>('.ground-cloud')!;
+  const complex = sec.querySelectorAll<SVGGElement>('.launch, .pad');
+  const frameLaunch = () => {
+    // The sky uses xMidYMax slice. Keep the pad and flight path together on portrait screens.
+    const svg = path.ownerSVGElement!;
+    const aspect = svg.clientWidth / Math.max(1, svg.clientHeight);
+    const dx = Math.min(0, 300 * aspect - 360);
+    complex.forEach(group => group.setAttribute('transform', `translate(${dx} 0)`));
+  };
   const L = path.getTotalLength();
   const ease = (x: number) => 1 - Math.pow(1 - x, 2.2);
   let raf = 0;
@@ -375,18 +383,25 @@ const trajectory = 'M1160,786 C1166,600 1210,430 1300,300 S1520,70 1720,-80';
     const p = Math.min(1, Math.max(0, -rect.top / Math.max(1, rect.height - vh)));
     const k = ease(Math.min(1, Math.max(0, (p - 0.03) / 0.9)));
     const s = k * L;
-    const pt = path.getPointAtLength(Math.max(0.01, s));
+    const pt = path.getPointAtLength(s);
+    const behind = path.getPointAtLength(Math.max(0, s - 2));
     const ahead = path.getPointAtLength(Math.min(L, s + 2));
-    const ang = (Math.atan2(ahead.y - pt.y, ahead.x - pt.x) * 180) / Math.PI + 90;
+    const ang = (Math.atan2(ahead.y - behind.y, ahead.x - behind.x) * 180) / Math.PI + 90;
     const scale = 1 - k * 0.45; // recedes as it climbs
-    rocket.setAttribute('transform', `translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)}) rotate(${ang.toFixed(2)}) scale(${scale.toFixed(3)})`);
+    // Put the nozzle at the tip of the path, with the round plume cap inside the flame.
+    rocket.setAttribute('transform', `translate(${pt.x} ${pt.y}) rotate(${ang}) scale(${scale}) translate(0 -18)`);
     rocket.style.opacity = p > 0.005 ? '1' : '0';
-    for (const pl of plumes) pl.style.strokeDasharray = `${s.toFixed(1)} 99999`;
+    for (const pl of plumes) {
+      const length = s - Number(pl.getAttribute('stroke-width')) / 2;
+      pl.style.visibility = length > 0 ? 'visible' : 'hidden';
+      pl.style.strokeDasharray = `${Math.max(0, length)} 99999`;
+    }
     cloud.style.transform = `scale(${Math.min(1, k * 6).toFixed(3)})`;
     cloud.style.opacity = String(Math.max(0.25, 0.95 - k * 0.7));
   };
   const onScroll = () => (raf ||= requestAnimationFrame(paint));
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll);
+  window.addEventListener('resize', () => { frameLaunch(); onScroll(); });
+  frameLaunch();
   paint();
 </script>

@@ -28,15 +28,19 @@ const offClock = [
         <defs>
           <radialGradient id="moonGlow"><stop offset="0" stop-color="#fff2c9" stop-opacity=".55" /><stop offset="1" stop-color="#ffd98a" stop-opacity="0" /></radialGradient>
           <mask id="crescent"><rect width="200" height="200" fill="#fff" /><circle cx="122" cy="84" r="44" fill="#000" /></mask>
-          <radialGradient id="moonFace" cx="40%" cy="40%"><stop offset="0" stop-color="#fffaf0" /><stop offset="1" stop-color="#ffe3a3" /></radialGradient>
+          <radialGradient id="moonFace" cx="52%" cy="45%" r="60%"><stop offset="0" stop-color="#ffab32" /><stop offset=".65" stop-color="#ffe675" /><stop offset="1" stop-color="#fffde0" /></radialGradient>
+          <path id="glitter" d="M0 -12 Q1 -1 8 0 Q1 1 0 12 Q-1 1 -8 0 Q-1 -1 0 -12" />
         </defs>
         <circle cx="100" cy="100" r="96" fill="url(#moonGlow)" />
         <circle cx="100" cy="100" r="50" fill="url(#moonFace)" mask="url(#crescent)" />
+        <ellipse cx="100" cy="103" rx="91" ry="15" transform="rotate(-24 100 103)" fill="none" stroke="#ffecbe" stroke-width=".6" opacity=".68" />
+        <g fill="#fff9cf">
+          <use href="#glitter" x="122" y="77" />
+          <use href="#glitter" x="171" y="63" />
+          <use href="#glitter" transform="translate(43 150) scale(.6)" />
+          <use href="#glitter" transform="translate(139 87) scale(.48)" />
+        </g>
       </svg>
-      <div class="ab-clouds">
-        <span class="c c1"></span><span class="c c2"></span><span class="c c3"></span><span class="c c4"></span><span class="c c5"></span><span class="c c6"></span>
-      </div>
-      <div class="ab-glow"></div>
     </div>
 
     <!-- hero -->
@@ -116,20 +120,18 @@ const offClock = [
     background: linear-gradient(180deg, #070a1f 0%, #0d1033 30%, #1c1445 58%, #3a1d4f 80%, #4a2440 100%);
     overflow: hidden;
   }
-  .ab-sky { position: absolute; inset: 0; pointer-events: none; }
-  .ab-stars { position: fixed; inset: 0; width: 100vw; height: 100vh; }
+  .ab-sky { position: absolute; inset: 0; pointer-events: none; clip-path: inset(0); }
+  .ab-stars {
+    position: fixed; inset: 0; width: 100%; height: 100lvh;
+    background: radial-gradient(ellipse at 42% 52%, #0b082ca6, transparent 69%),
+      url('/dreamsky.webp') center / 100% 100% no-repeat;
+    mask-image: linear-gradient(#000 72%, #000b);
+  }
   .ab > :not(.ab-sky) { position: relative; z-index: 1; }
-  .ab-moon { position: absolute; top: 9vh; right: 9vw; width: clamp(130px, 15vw, 220px); filter: drop-shadow(0 0 40px rgb(255 220 150 / .35)); animation: moon 12s ease-in-out infinite; }
+  .ab-moon { position: absolute; top: max(64px, 8vh); right: 48%; width: clamp(158px, min(19vw, 28vh), 310px); filter: drop-shadow(0 0 10px #ffc94680) drop-shadow(0 0 34px #ff945d66); animation: moon 12s ease-in-out infinite; }
   @keyframes moon { 50% { transform: translateY(-8px) rotate(-3deg); } }
-  .ab-clouds .c { position: absolute; border-radius: 50%; filter: blur(28px); opacity: .55; animation: cloud 40s ease-in-out infinite alternate; }
-  .c1 { width: 42vw; height: 14vw; top: 30vh; left: -10vw; background: radial-gradient(closest-side, #ff9fc8, transparent); }
-  .c2 { width: 36vw; height: 12vw; top: 22vh; right: -6vw; background: radial-gradient(closest-side, #ffb7d6, transparent); animation-duration: 52s; }
-  .c3 { width: 50vw; height: 16vw; top: 120vh; left: 20vw; background: radial-gradient(closest-side, #f78fbf, transparent); animation-duration: 60s; }
-  .c4 { width: 38vw; height: 12vw; top: 190vh; right: -8vw; background: radial-gradient(closest-side, #ffc4dd, transparent); }
-  .c5 { width: 46vw; height: 14vw; top: 260vh; left: -12vw; background: radial-gradient(closest-side, #ff9fc8, transparent); animation-duration: 48s; }
-  .c6 { width: 60vw; height: 20vw; bottom: -6vw; left: 20vw; background: radial-gradient(closest-side, #ffcf8a, transparent); opacity: .45; }
-  @keyframes cloud { to { transform: translateX(6vw); } }
-  .ab-glow { position: absolute; left: 0; right: 0; bottom: 0; height: 60vh; background: radial-gradient(60% 80% at 50% 100%, rgb(255 200 110 / .28), transparent 70%); }
+  .ab-sky::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 72vh, #10092699 115vh, #180e36a6 80%, transparent); }
+  .ab-intro, .ab-portrait figcaption { text-shadow: 0 2px 8px #100828; }
 
   .ab-hero { position: relative; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: center; padding-top: calc(var(--nav-h) + 6vh); padding-bottom: 8vh; }
   .ab-hero .display { margin-top: 24px; font-size: clamp(3rem, 8vw, 7.4rem); }
@@ -143,7 +145,7 @@ const offClock = [
   }
   .ab-arch img { width: 100%; height: 100%; object-fit: cover; object-position: 58% 50%; filter: saturate(1.05) contrast(1.02); }
   .ab-arch::after { content: ''; position: absolute; inset: 0; background: radial-gradient(80% 50% at 50% 0%, rgb(255 210 140 / .18), transparent 70%); pointer-events: none; }
-  .ab-portrait figcaption { margin-top: 14px; text-align: center; font-size: .68rem; letter-spacing: .1em; color: var(--ink-3); }
+  .ab-portrait figcaption { margin-top: 14px; text-align: center; font-size: .68rem; letter-spacing: .1em; color: #efe1f5; }
 
   .ab-sec { position: relative; padding-block: clamp(80px, 13vh, 150px); }
   .ab-story { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
@@ -178,7 +180,7 @@ const offClock = [
     .ab-hero, .ab-story { grid-template-columns: 1fr; }
     .ab-portrait { width: min(80%, 380px); }
     .ab-off { grid-template-columns: 1fr 1fr; }
-    .ab-moon { top: 12vh; right: 4vw; opacity: .8; }
+    .ab-moon { top: 54px; right: 2vw; width: clamp(98px, 22vw, 148px); }
   }
   @media (max-width: 560px) { .ab-focus, .ab-off { grid-template-columns: 1fr; } }
 </style>

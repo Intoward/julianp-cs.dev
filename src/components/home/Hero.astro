@@ -68,11 +68,28 @@ const lines = [
     will-change: opacity, transform, filter;
     text-shadow: 0 2px 30px rgb(0 0 0 / .6);
   }
-  .hero-title { opacity: 1; }
+  .hero-title {
+    opacity: 1;
+    position: absolute;
+    bottom: max(12vh, 78px);
+    text-shadow: 0 2px 8px #05030b, 0 0 28px #05030b;
+  }
+  .hero-title :is(.hero-kicker, .hero-sub) { color: #e5dfdb; }
+  @media (max-height: 600px) {
+    .hero-title { bottom: 60px; }
+    .hero-title .display { font-size: min(12vh, 14vw); }
+    .hero-title .hero-kicker { margin-bottom: 6px; }
+    .hero-title .hero-sub { margin-top: 6px; font-size: .9rem; }
+  }
   .hero-kicker { color: var(--ink-2); letter-spacing: .2em; text-transform: uppercase; font-size: .72rem; margin-bottom: 18px; }
   .hero-title .display em { color: var(--accent); }
   .hero-sub { margin-top: 22px; color: var(--ink-2); font-size: clamp(1rem, 1.4vw, 1.2rem); line-height: 1.5; }
-  .hero-line.h2 { max-width: 24ch; text-wrap: balance; text-shadow: 0 0 40px rgb(0 0 0 / .55), 0 2px 14px rgb(0 0 0 / .5); }
+  .hero-line.h2 { max-width: 24ch; text-wrap: balance; text-shadow: 0 0 32px #070419, 0 2px 7px #070419; }
+  .hero-line.h2:is([data-i="2"], [data-i="3"]) { position: relative; bottom: 24vh; }
+  .hero-line.h2::before {
+    content: ''; position: absolute; inset: -55% -12%; z-index: -1;
+    background: radial-gradient(ellipse, #08041ebd 10%, transparent 72%);
+  }
 
   .hero-hud {
     position: absolute; left: var(--gutter); bottom: 34px;
@@ -109,9 +126,17 @@ const lines = [
   .hero.is-static .hero-line:not(.hero-title), .hero.is-static .hero-hud, .hero.is-static .hero-scrollhint { display: none; }
 
   @media (max-width: 720px) {
-    .hero-hud { bottom: 84px; }
+    .hero-title { bottom: 18svh; }
+    .hero-hud { bottom: 32px; font-size: .58rem; column-gap: 6px; }
+    .hero-skip { padding: 9px 10px; font-size: .62rem; }
     .hud-bar { width: 120px; }
     .hero-scrollhint { display: none; }
+  }
+  @media (max-height: 480px) {
+    .hero-title { bottom: 42px; }
+    .hero-title .hero-kicker, .hero-scrollhint { display: none; }
+    .hero-title .hero-sub { line-height: 1.2; font-size: .78rem; }
+    .hero-hud, .hero-skip { bottom: 10px; }
   }
 </style>
 

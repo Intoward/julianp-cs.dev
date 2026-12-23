@@ -257,13 +257,13 @@ export function startCampfire(canvas: HTMLCanvasElement, reduced: boolean) {
     sprite([...SHIBA.slice(0, SHIBA_BREATH_ROW), SHIBA[SHIBA_BREATH_ROW], ...SHIBA.slice(SHIBA_BREATH_ROW)]),
   ];
 
-  const put = (x: number, y: number, c: RGB) => {
+  const put = (x: number, y: number, c: RGB, opacity = 1) => {
     if (x < 0 || y < 0 || x >= SCENE_W || y >= SCENE_H) return;
     const i = (y * SCENE_W + x) * 4;
     buf[i] = c[0];
     buf[i + 1] = c[1];
     buf[i + 2] = c[2];
-    buf[i + 3] = 255;
+    buf[i + 3] = 255 * opacity;
   };
   const blit = (s: Sprite, ox: number, oy: number) => {
     for (let y = 0; y < s.h; y++)
@@ -272,8 +272,8 @@ export function startCampfire(canvas: HTMLCanvasElement, reduced: boolean) {
         if (c) put(ox + x, oy + y, c);
       }
   };
-  const glyph = (rows: string[], ox: number, oy: number, c: RGB) =>
-    rows.forEach((r, y) => r.split('').forEach((ch, x) => ch === '#' && put(ox + x, oy + y, c)));
+  const glyph = (rows: string[], ox: number, oy: number, opacity: number) =>
+    rows.forEach((r, y) => r.split('').forEach((ch, x) => ch === '#' && put(ox + x, oy + y, ZZ_COLOR, opacity)));
 
   // ---- fire (classic "doom fire" spread, at toy resolution) ----
   const heat = new Float32Array(FIRE_W * FIRE_H);
@@ -368,8 +368,9 @@ export function startCampfire(canvas: HTMLCanvasElement, reduced: boolean) {
     const sh = shibaFrames[sb];
     blit(sh, SHIBA_X - 1, SHIBA_BOTTOM - sh.h + 2);
     for (const z of zs) {
-      if (z.age > 2.2 && !(tick & 1)) continue; // flicker out
-      glyph(z.age > 1.1 ? ZZ_BIG : ZZ_SMALL, Math.round(z.x), Math.round(z.y), ZZ_COLOR);
+      const fade = Math.max(0, Math.min(1, (3 - z.age) / 1.25));
+      const big = z.age > 1.1;
+      glyph(big ? ZZ_BIG : ZZ_SMALL, Math.round(z.x), Math.round(z.y) - Number(big), fade * fade * (3 - 2 * fade));
     }
 
     for (const e of embers) {

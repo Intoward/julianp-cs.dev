@@ -13,10 +13,10 @@ export function startNightSky(canvas: HTMLCanvasElement, reduced: boolean) {
   let shooting: { x: number; y: number; vx: number; vy: number; life: number } | null = null;
 
   const seed = () => {
-    const n = Math.round((W * H) / 5200);
+    const n = Math.round((W * H) / 3900);
     stars = Array.from({ length: n }, () => {
       const sparkle = r() < 0.07;
-      return { x: r() * W, y: Math.pow(r(), 1.35) * H * 0.92, s: sparkle ? 3 + r() * 5 : 0.4 + r() * 1.3, tw: 0.6 + r() * 2.2, ph: r() * 10, sparkle, warm: r() < 0.35 };
+      return { x: r() * W, y: Math.pow(r(), 1.35) * H * 0.92, s: sparkle ? 4 + r() * 7 : 0.3 + r() * .94, tw: 0.6 + r() * 2.2, ph: r() * 10, sparkle, warm: r() < 0.35 };
     });
   };
   const resize = () => {
@@ -27,12 +27,14 @@ export function startNightSky(canvas: HTMLCanvasElement, reduced: boolean) {
     canvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     seed();
+    if (reduced) draw(performance.now());
   };
 
   const sparkle = (x: number, y: number, s: number, a: number, warm: boolean) => {
     const c = warm ? '255,228,170' : '235,236,255';
     const g = ctx.createRadialGradient(x, y, 0, x, y, s * 2.2);
-    g.addColorStop(0, `rgba(${c},${0.55 * a})`);
+    g.addColorStop(0, `rgba(${c},${0.42 * a})`);
+    g.addColorStop(.45, `rgba(${c},${.075 * a})`);
     g.addColorStop(1, `rgba(${c},0)`);
     ctx.fillStyle = g;
     ctx.beginPath();
@@ -40,11 +42,11 @@ export function startNightSky(canvas: HTMLCanvasElement, reduced: boolean) {
     ctx.fill();
     ctx.fillStyle = `rgba(${c},${a})`;
     ctx.beginPath();
-    ctx.moveTo(x, y - s);
+    ctx.moveTo(x, y - s * 1.45);
     ctx.quadraticCurveTo(x + s * 0.12, y - s * 0.12, x + s, y);
-    ctx.quadraticCurveTo(x + s * 0.12, y + s * 0.12, x, y + s);
+    ctx.quadraticCurveTo(x + s * 0.12, y + s * 0.12, x, y + s * 1.45);
     ctx.quadraticCurveTo(x - s * 0.12, y + s * 0.12, x - s, y);
-    ctx.quadraticCurveTo(x - s * 0.12, y - s * 0.12, x, y - s);
+    ctx.quadraticCurveTo(x - s * 0.12, y - s * 0.12, x, y - s * 1.45);
     ctx.fill();
   };
 
@@ -57,7 +59,8 @@ export function startNightSky(canvas: HTMLCanvasElement, reduced: boolean) {
     t += dt;
     ctx.clearRect(0, 0, W, H);
     for (const s of stars) {
-      const a = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * s.tw + s.ph));
+      const behindIntro = W <= 900 ? s.y > 125 && s.y < 370 : s.x < W * .53 && s.y > H * .33 && s.y < H * .75;
+      const a = (behindIntro ? .25 : 1) * (0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * s.tw + s.ph)));
       if (s.sparkle) sparkle(s.x, s.y, s.s * (0.85 + 0.15 * a), a, s.warm);
       else {
         ctx.fillStyle = s.warm ? `rgba(255,232,190,${a})` : `rgba(240,240,255,${a})`;
@@ -90,7 +93,7 @@ export function startNightSky(canvas: HTMLCanvasElement, reduced: boolean) {
   };
   resize();
   window.addEventListener('resize', resize);
-  draw(performance.now());
+  if (!reduced) draw(performance.now());
   return {
     start() {
       if (running || reduced) return;

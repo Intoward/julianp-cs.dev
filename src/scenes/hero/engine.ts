@@ -94,8 +94,16 @@ export class HeroEngine {
     this.scene.environmentIntensity = 0.7;
 
     // tunnel lighting (fades out as the room's own lights take over)
-    this.tunnelLights = [new THREE.HemisphereLight('#d8c8ff', '#ff9ac2', 0.6), new THREE.DirectionalLight('#fff4ea', 1.0)];
+    this.tunnelLights = [
+      new THREE.HemisphereLight('#cadbff', '#b568aa', .55),
+      new THREE.DirectionalLight('#fff1df', 1.65),
+      new THREE.DirectionalLight('#74cdff', 3.2),
+      new THREE.DirectionalLight('#ff69af', 2.1),
+    ];
     this.tunnelLights[1].position.set(3, 5, 4);
+    this.tunnelLights[2].position.set(-4, 2, -4);
+    this.tunnelLights[3].position.set(4, -1, -3);
+    this.tunnelLights.forEach(light => light.userData.powerScale = light.intensity);
     this.scene.add(...this.tunnelLights);
   }
   private tunnelLights: THREE.Light[];
@@ -137,10 +145,10 @@ export class HeroEngine {
     };
     this.flyers = [
       { name: 'rook', object: rook.object, pass: { a: V(-26, -30, -130), b: V(-17, -13, 8), scale: 22, spin: V(0, 0.15, 0.05), window: [T.tunnel[0] + 0.0, T.tunnel[0] + 0.17] }, ring: ring(0, 7, 4, 2.2) },
-      { name: 'crewmate', object: this.crew.object, update: this.crew.update, pass: { a: V(-16, -1.2, -24), b: V(16, 0.6, -18), scale: 2.2, spin: V(0, 0, 0), window: w(1), orient: 'side' }, ring: ring(1, 7, 4, 1.1) },
+      { name: 'crewmate', object: this.crew.object, update: this.crew.update, pass: { a: V(-23, -10, -22), b: V(21, -3, -17), scale: 3.25, spin: V(0, 0, 0), window: w(1), orient: 'side' }, ring: ring(1, 7, 4, 1.1) },
       { name: 'orange', object: orange.object, pass: { a: V(6, 7, -90), b: V(4, -6, 10), scale: 3, spin: V(0.6, 1.2, 0.2), window: w(2) }, ring: ring(2, 7, 4, 1.0) },
       { name: 'grass', object: grass.object, pass: { a: V(-5, 6, -80), b: V(-6, -5, 12), scale: 3.2, spin: V(0.9, 0.7, 0.4), window: w(3) }, ring: ring(3, 7, 4, 1.0) },
-      { name: 'rocket', object: this.rocket.object, update: this.rocket.update, pass: { a: V(-14, -16, -55), b: V(16, 14, -24), scale: 10, spin: V(0, 0.6, 0), window: w(4), orient: 'path' }, ring: ring(4, 7, 4, 2.0) },
+      { name: 'rocket', object: this.rocket.object, update: this.rocket.update, pass: { a: V(-16, -47, -55), b: V(23, 21, -20), scale: 12, spin: V(0, 0, 0), window: w(4), orient: 'path' }, ring: ring(4, 7, 4, 2.0) },
       { name: 'nugget', object: nugget.object, pass: { a: V(1, -6, -80), b: V(3, 7, 12), scale: 3.4, spin: V(1.1, 0.8, 0.5), window: w(5) }, ring: ring(5, 7, 4, 1.2) },
       { name: 'eth', object: eth.object, update: eth.update, pass: { a: V(0, 0, -160), b: V(0, 0.3, -9), scale: 3.2, spin: V(0, 0, 0), window: [w(6)[0], T.converge[0] + 0.02] }, ring: { pos: V(0, 0.2, -13), scale: 1.6 } },
     ];
@@ -227,7 +235,7 @@ export class HeroEngine {
     if (Math.abs(this.target - this.p) < 1e-5) this.p = this.target;
     const p = this.p;
 
-    this.updateSky(p, t);
+    this.updateSky(p, t, dt);
     this.updateCamera(p, t);
     this.updateFlyers(p, t, dt);
     const roomK = range(p, T.settle[0] - 0.02, T.settle[1]);
@@ -235,8 +243,8 @@ export class HeroEngine {
     this.room.group.visible = roomK > 0;
     if (roomK > 0) this.room.update(t);
     const tl = 1 - smoothstep(p, T.settle[0], T.settle[1]);
-    this.tunnelLights.forEach((l, i) => (l.intensity = (i ? 1.0 : 0.6) * tl));
-    this.scene.environmentIntensity = lerp(0.45, 0.28, smoothstep(p, T.settle[0], T.settle[1]));
+    this.tunnelLights.forEach(l => l.intensity = l.userData.powerScale * tl);
+    this.scene.environmentIntensity = lerp(0.45, 0.17, smoothstep(p, T.settle[0], T.settle[1]));
     this.bloom.strength = lerp(0.42, 0.22, smoothstep(p, T.settle[0], T.settle[1]));
 
     this.renderer.setRenderTarget(this.skyRT);
@@ -265,14 +273,16 @@ export class HeroEngine {
     }
   }
 
-  private updateSky(p: number, t: number) {
+  private flowTime = 0;
+  private updateSky(p: number, t: number, dt: number) {
     const u = this.sky.uniforms;
     u.uTime.value = t;
     // orbit → plunge
     const approach = range(p, 0, T.holeEnd);
     const plunge = range(p, T.holeEnd, T.plungeEnd);
     const dist = lerp(lerp(26, 15, ease(approach)), 1.08, Math.pow(plunge, 1.6));
-    const el = lerp(0.2, 0.06, approach) + plunge * 0.05;
+    const el = lerp(0.145, 0.06, approach) + plunge * 0.05;
+    u.uLift.value = .16 * (1 - smoothstep(p, .055, .16));
     const az = 0.6 + t * 0.012 + p * 1.2;
     const pos = new THREE.Vector3(Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az)).multiplyScalar(dist);
     const look = new THREE.Vector3(0, 0, 0);
@@ -287,8 +297,8 @@ export class HeroEngine {
     u.uTear.value = range(p, T.tear[0], T.tear[1]);
     u.uTunnel.value = smoothstep(p, T.tear[1] - 0.03, T.tear[1] + 0.02);
     // flow: fast through the tunnel, slowing to a stop on re-entry
-    const speed = lerp(0.35, 2.2, smoothstep(p, T.tear[0], T.tunnel[0] + 0.05)) * (1 - smoothstep(p, T.converge[0], T.settle[0] + 0.05));
-    u.uFlow.value += speed * 0.016 + (this.target - this.p) * 4.0;
+    this.flowTime += dt * .32 * (1 - smoothstep(p, T.converge[0], T.settle[0] + .05));
+    u.uFlow.value = this.flowTime + p * 11;
     u.uWarm.value = smoothstep(p, T.converge[0], T.settle[1]);
     u.uFade.value = 0;
   }
@@ -315,7 +325,7 @@ export class HeroEngine {
     const conv = range(p, T.converge[0], T.converge[1]);
     const settle = range(p, T.settle[0], T.settle[1]);
     const { v, q, s, m } = this.tmp;
-    this.rocket.setThrust(1 - smoothstep(p, T.settle[0] + 0.02, T.settle[0] + 0.1));
+    this.rocket.setThrust(1 - smoothstep(p, .665, .69));
 
     for (const f of this.flyers) {
       const o = f.object;
@@ -328,7 +338,7 @@ export class HeroEngine {
       if (f.pass.orient === 'path') {
         passQuat.setFromUnitVectors(this.tmp.up, v.subVectors(f.pass.b, f.pass.a).normalize());
       } else if (f.pass.orient === 'side') {
-        passQuat.setFromEuler(new THREE.Euler(0, Math.PI / 2 - 0.35, 0));
+        passQuat.setFromEuler(new THREE.Euler(0, .85 + .18 * Math.cos(u * Math.PI), 0));
       } else {
         passQuat.setFromEuler(new THREE.Euler(t * f.pass.spin.x * 0.6 + u * 3, t * f.pass.spin.y + u * 4, t * f.pass.spin.z));
       }
