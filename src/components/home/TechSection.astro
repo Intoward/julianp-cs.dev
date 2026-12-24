@@ -1,5 +1,6 @@
 ---
-import { palm } from './palms';
+import { fronds, palm } from './palms';
+import Launch from './Launch.astro';
 import { rng } from '../../scenes/lib/textures-node';
 import { now, interests, capabilities, experience, publications, education, coursework, honors, toolchain } from '../../data/cv';
 
@@ -11,15 +12,13 @@ const stars = Array.from({ length: 90 }, () => ({
   s: (r() * 1.4 + 0.4).toFixed(2),
   d: (r() * 6).toFixed(2),
 }));
-const backPalms = [palm(150, 812, 360, 0.1, 3), palm(300, 818, 290, -0.08, 5), palm(1470, 814, 330, -0.12, 9)].join('');
-const frontPalms = [palm(10, 1010, 640, 0.18, 11), palm(165, 1020, 500, 0.06, 13), palm(1590, 1012, 600, -0.2, 17)].join('');
-const trajectory = 'M1160,786 C1166,600 1210,430 1300,300 S1520,70 1720,-80';
 ---
 
 <section id="capabilities" class="tech" aria-labelledby="tech-title" data-tech>
   <div class="tech-sky" aria-hidden="true">
     <svg class="sky-svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice">
       <defs>
+        {Object.entries(fronds).map(([name, d]) => <path id={`palm-${name}`} d={d} />)}
         <radialGradient id="sun" cx="50%" cy="50%" r="50%">
           <stop offset="0" stop-color="#fff6d8" />
           <stop offset=".55" stop-color="#ffd27a" />
@@ -33,16 +32,10 @@ const trajectory = 'M1160,786 C1166,600 1210,430 1300,300 S1520,70 1720,-80';
           <stop offset="0" stop-color="#5a2a6e" />
           <stop offset="1" stop-color="#1b0c2e" />
         </linearGradient>
-        <linearGradient id="plume" x1="0" y1="1" x2="0" y2="0">
-          <stop offset="0" stop-color="#fff4ec" stop-opacity=".95" />
-          <stop offset="1" stop-color="#ffd1e6" stop-opacity=".55" />
-        </linearGradient>
         <mask id="sunCut">
           <rect x="0" y="0" width="1600" height="1000" fill="#fff" />
           {[0, 1, 2, 3, 4].map((i) => <rect x="0" y={700 + i * 18 + i * i * 1.5} width="1600" height={3 + i * 1.6} fill="#000" />)}
         </mask>
-        <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7" /></filter>
-        <filter id="softer" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18" /></filter>
       </defs>
 
       <g class="stars">
@@ -52,15 +45,8 @@ const trajectory = 'M1160,786 C1166,600 1210,430 1300,300 S1520,70 1720,-80';
       <circle cx="800" cy="770" r="330" fill="url(#sunGlow)" />
       <circle class="sun" cx="800" cy="770" r="190" fill="url(#sun)" mask="url(#sunCut)" />
 
-      <!-- distant coast + launch complex -->
+      <!-- distant coast -->
       <path d="M0,792 C180,780 300,788 470,784 C640,780 700,790 860,786 C1020,782 1100,776 1250,784 C1400,790 1500,784 1600,788 L1600,1000 L0,1000Z" fill="#3a1a4c" />
-      <g class="pad" fill="#2a1238">
-        <rect x="1140" y="700" width="9" height="86" />
-        <rect x="1131" y="716" width="26" height="4" />
-        <rect x="1131" y="742" width="26" height="4" />
-        <rect x="1176" y="732" width="5" height="54" />
-        <rect x="1110" y="780" width="96" height="8" />
-      </g>
 
       <!-- sea with sun reflection -->
       <rect x="0" y="800" width="1600" height="200" fill="url(#sea)" />
@@ -70,25 +56,16 @@ const trajectory = 'M1160,786 C1166,600 1210,430 1300,300 S1520,70 1720,-80';
         ))}
       </g>
 
-      <!-- launch: plume + rocket follow the trajectory as the section scrolls -->
-      <g class="launch">
-        <ellipse class="ground-cloud" cx="1160" cy="782" rx="120" ry="34" fill="#fbe7ef" filter="url(#softer)" />
-        <path class="plume plume-wide" d={trajectory} fill="none" stroke="url(#plume)" stroke-width="34" stroke-linecap="round" filter="url(#softer)" />
-        <path class="plume plume-mid" d={trajectory} fill="none" stroke="#fff3f6" stroke-width="12" stroke-linecap="round" filter="url(#soft)" opacity=".85" />
-        <path class="trajectory" d={trajectory} fill="none" stroke="none" />
-        <g class="rocket">
-          <ellipse cx="0" cy="34" rx="7" ry="22" fill="#fff1c2" filter="url(#soft)" />
-          <ellipse cx="0" cy="26" rx="3.5" ry="11" fill="#ffffff" />
-          <rect x="-5" y="-22" width="10" height="40" rx="2" fill="#e9772b" />
-          <rect x="-9.5" y="-14" width="4.5" height="32" rx="2" fill="#f6f2ea" />
-          <rect x="5" y="-14" width="4.5" height="32" rx="2" fill="#f6f2ea" />
-          <path d="M-5,-22 L-3.5,-30 L3.5,-30 L5,-22Z" fill="#f6f2ea" />
-          <path d="M-3.5,-30 L0,-40 L3.5,-30Z" fill="#f6f2ea" />
-        </g>
-      </g>
+      <Launch />
 
-      <g class="palms back" fill="#3b1a52" stroke="#3b1a52" stroke-width="3" stroke-linecap="round" set:html={backPalms} />
-      <g class="palms front" fill="#1d0c2c" stroke="#1d0c2c" stroke-width="4.5" stroke-linecap="round" set:html={frontPalms} />
+      <g class="palms west">
+        <g class="back" fill="#421e57" set:html={palm(355, 789, 178, -.06, 5)} />
+        <g class="front" fill="#1d0c2c" set:html={palm(-14, 1010, 645, .16, 11) + palm(154, 1018, 355, -.12, 13)} />
+      </g>
+      <g class="palms east" transform="translate(1600 0) scale(-1 1)">
+        <g class="back" fill="#421e57" set:html={palm(218, 789, 152, -.08, 9)} />
+        <g class="front" fill="#1d0c2c" set:html={palm(8, 1012, 585, .11, 17)} />
+      </g>
     </svg>
   </div>
 
@@ -257,16 +234,14 @@ const trajectory = 'M1160,786 C1166,600 1210,430 1300,300 S1520,70 1720,-80';
   @keyframes tw { 0%, 100% { opacity: .15; } 50% { opacity: .75; } }
   .glints rect { animation: glint 3.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
   @keyframes glint { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(.82); } }
-  .palms .fronds { animation: sway 7s ease-in-out infinite; }
-  .palms.back .fronds { animation-duration: 9s; }
-  @keyframes sway { 0%, 100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.2deg); } }
-  .plume { stroke-dasharray: 0 99999; }
-  .ground-cloud { transform-box: fill-box; transform-origin: center; transform: scale(0); opacity: .9; }
-  .rocket { opacity: 0; }
+  .palms :global(.fronds) { transform-origin: 0 0; animation: sway 7s ease-in-out infinite; }
+  .palms .back :global(.fronds) { animation-duration: 9s; }
+  @keyframes sway { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg); } }
 
   .tech-content { position: relative; z-index: 1; padding: calc(var(--feather) + 6vh) 0 clamp(80px, 12vh, 140px); }
   .tech-intro { padding-top: clamp(40px, 10vh, 120px); padding-bottom: clamp(40px, 8vh, 100px); }
   .tech-intro .h1 { max-width: 17ch; margin-top: 26px; text-shadow: 0 2px 30px rgb(40 10 70 / .35); }
+  .tech-intro .lede, .facts { text-shadow: 0 1px 3px rgb(40 10 70 / .62), 0 0 14px rgb(40 10 70 / .45); }
   .tech-intro .lede { margin-top: 28px; color: rgb(255 255 255 / .9); max-width: 58ch; }
   .tech .eyebrow { color: rgb(255 255 255 / .78); }
   .tech .eyebrow .jp { color: rgb(255 255 255 / .55); }
@@ -359,20 +334,32 @@ const trajectory = 'M1160,786 C1166,600 1210,430 1300,300 S1520,70 1720,-80';
 
 <script>
   const sec = document.querySelector<HTMLElement>('[data-tech]')!;
+  const intro = sec.querySelector<HTMLElement>('.tech-intro')!;
   const path = sec.querySelector<SVGPathElement>('.trajectory')!;
-  const plumes = Array.from(sec.querySelectorAll<SVGPathElement>('.plume'));
+  const trail = sec.querySelector<SVGGElement>('.trail')!;
+  const plumes = trail.querySelectorAll<SVGPathElement>('path');
+  const arms = sec.querySelector<SVGGElement>('.umbilicals')!;
   const rocket = sec.querySelector<SVGGElement>('.rocket')!;
-  const cloud = sec.querySelector<SVGEllipseElement>('.ground-cloud')!;
-  const complex = sec.querySelectorAll<SVGGElement>('.launch, .pad');
-  const frameLaunch = () => {
-    // The sky uses xMidYMax slice. Keep the pad and flight path together on portrait screens.
+  const exhaust = sec.querySelector<SVGGElement>('.exhaust')!;
+  const cloud = sec.querySelector<SVGGElement>('.ground-cloud')!;
+  const launch = sec.querySelector<SVGGElement>('.launch')!;
+  const west = sec.querySelector<SVGGElement>('.west')!;
+  const east = sec.querySelector<SVGGElement>('.east')!;
+  const frameScenery = () => {
+    // xMidYMax slice crops both edges equally. Keep the sky between the
+    // crowns open for the vehicle even when the viewport is narrow.
     const svg = path.ownerSVGElement!;
-    const aspect = svg.clientWidth / Math.max(1, svg.clientHeight);
-    const dx = Math.min(0, 300 * aspect - 360);
-    complex.forEach(group => group.setAttribute('transform', `translate(${dx} 0)`));
+    const width = Math.min(1600, 1000 * svg.clientWidth / Math.max(1, svg.clientHeight));
+    const x = 800 + Math.min(360, .24 * width);
+    launch.setAttribute('transform', `translate(${x} 774)`);
+    const crop = 1600 - width;
+    west.setAttribute('transform', `translate(${crop * .26} 0)`);
+    east.setAttribute('transform', `translate(${1600 - crop * .28} 0) scale(-1 1)`);
   };
   const L = path.getTotalLength();
-  const ease = (x: number) => 1 - Math.pow(1 - x, 2.2);
+  const release = 36;
+  const fadeEnd = 1200;
+  let lastGap = 0;
   let raf = 0;
 
   const paint = () => {
@@ -380,28 +367,39 @@ const trajectory = 'M1160,786 C1166,600 1210,430 1300,300 S1520,70 1720,-80';
     const rect = sec.getBoundingClientRect();
     const vh = window.innerHeight;
     sec.style.setProperty('--feather', `${Math.max(0, Math.min(vh * 0.3, rect.top + vh * 0.3))}px`);
-    const p = Math.min(1, Math.max(0, -rect.top / Math.max(1, rect.height - vh)));
-    const k = ease(Math.min(1, Math.max(0, (p - 0.03) / 0.9)));
-    const s = k * L;
+    // Measure the gap above the first cards in SVG units. On phones the
+    // rest of the section is much taller, but liftoff gets the same space.
+    const deck = rect.top <= 0 ? launch.getScreenCTM() : null;
+    const distance = deck ? (deck.f - intro.getBoundingClientRect().bottom) / deck.d : 0;
+    const gap = Math.max(0, Math.min(release + fadeEnd, distance));
+    if (gap === lastGap) return;
+    lastGap = gap;
+
+    // Retract the service arms, then ease into a nearly 1:1 climb with scroll.
+    arms.setAttribute('transform', `scale(${1 - .84 * Math.min(1, gap / release)} 1)`);
+    const lift = Math.max(0, gap - release);
+    const s = Math.min(L, lift * lift / (lift + release) * (1 + lift / 6000));
     const pt = path.getPointAtLength(s);
     const behind = path.getPointAtLength(Math.max(0, s - 2));
     const ahead = path.getPointAtLength(Math.min(L, s + 2));
-    const ang = (Math.atan2(ahead.y - behind.y, ahead.x - behind.x) * 180) / Math.PI + 90;
-    const scale = 1 - k * 0.45; // recedes as it climbs
-    // Put the nozzle at the tip of the path, with the round plume cap inside the flame.
-    rocket.setAttribute('transform', `translate(${pt.x} ${pt.y}) rotate(${ang}) scale(${scale}) translate(0 -18)`);
-    rocket.style.opacity = p > 0.005 ? '1' : '0';
+    const ang = s === 0 ? 0 : Math.atan2(ahead.x - behind.x, behind.y - ahead.y) * 180 / Math.PI;
+    const scale = 1 - (s / L) * .45;
+    // The flame can only extend as far as the vehicle has cleared the deck.
+    rocket.setAttribute('transform', `translate(${pt.x} ${pt.y}) rotate(${ang}) scale(${scale})`);
+    exhaust.setAttribute('transform', `scale(1 ${Math.min(1, s / 55)})`);
+    exhaust.style.opacity = String(Math.min(1, s / 8));
+    trail.style.opacity = String(Math.min(1, (fadeEnd - lift) / 500));
     for (const pl of plumes) {
       const length = s - Number(pl.getAttribute('stroke-width')) / 2;
       pl.style.visibility = length > 0 ? 'visible' : 'hidden';
       pl.style.strokeDasharray = `${Math.max(0, length)} 99999`;
     }
-    cloud.style.transform = `scale(${Math.min(1, k * 6).toFixed(3)})`;
-    cloud.style.opacity = String(Math.max(0.25, 0.95 - k * 0.7));
+    cloud.setAttribute('transform', `scale(${Math.min(1, Math.sqrt(s / 125))})`);
+    cloud.style.opacity = String(Math.min(1, s / 14) * Math.max(0, 1 - s / 440));
   };
   const onScroll = () => (raf ||= requestAnimationFrame(paint));
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', () => { frameLaunch(); onScroll(); });
-  frameLaunch();
+  window.addEventListener('resize', () => { frameScenery(); onScroll(); });
+  frameScenery();
   paint();
 </script>
